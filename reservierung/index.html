@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tisch reservieren – Clauß Flammkuchen Bretten</title>
+<meta name="description" content="Reserviert euren Tisch bei Clauß in Bretten, den ganzen Abend für euch.">
+<style>
+/* Farben und Schriften wie auf clauss-flammkuchen.de (gleich wie beim Iglu) */
+:root {
+  color-scheme: light;
+  --papier: #efe9df;
+  --papier-tief: #e8e0d4;
+  --tinte: #111111;
+  --grau: #655f58;
+  --rosa: #d8b3c1;
+  --rosa-hell: #ecd9e0;
+  --linie: rgba(17, 17, 17, .28);
+  --fehler: #8c2a2a;
+  --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--papier); color: var(--tinte);
+  font: 17px/1.5 var(--sans);
+}
+[hidden] { display: none !important; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; }
+
+/* exakt wie .promo-bar auf der Startseite */
+.balken {
+  position: sticky; top: 0; z-index: 1000;
+  background: rgba(216, 179, 193, .7); color: var(--tinte); text-align: center;
+  padding: 14px 20px; font-family: var(--serif); font-size: clamp(1rem, 1.8vw, 1.2rem); line-height: 1.3;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(17, 17, 17, .12);
+}
+.balken a { text-decoration: underline; text-underline-offset: .12em; }
+.balken a:hover { opacity: .65; }
+@media (max-width: 560px) {
+  .balken { padding: 14px 18px; font-size: 1rem; }
+}
+.kopf { max-width: 980px; margin: 0 auto; padding: 22px 16px 16px; text-align: center; border-bottom: 1px solid var(--linie); }
+.logo { display: inline-block; text-decoration: none; }
+.logo img { display: block; width: 230px; max-width: 62vw; height: auto; }
+.logo-text { font: 30px/1.1 var(--serif); }
+
+.marke { font-size: 15px; letter-spacing: .1em; text-transform: uppercase; margin: 0; font-weight: 400; }
+.serif { font-family: var(--serif); }
+
+/* Kundenseite */
+.seite {
+  max-width: 980px; margin: 0 auto; padding: 28px 16px 56px;
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: start;
+}
+.buehne { position: sticky; top: 76px; text-align: center; }
+.skizze { display: block; width: 100%; max-width: 380px; margin: 0 auto 20px; overflow: visible; fill: none; stroke: var(--tinte); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.skizze .rand { stroke-width: 2; }
+.skizze .voll { fill: var(--fuell, var(--papier)); transition: fill .45s ease; }
+.skizze .fein { stroke-width: 1; }
+.skizze [data-stufe].an { --fuell: var(--rosa); }
+@media (max-width: 760px) { .skizze { max-width: 250px; } }
+.bild { display: block; width: 100%; max-width: 380px; margin: 0 auto 14px; overflow: visible; }
+.bild .linie { fill: none; stroke: var(--tinte); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.bild .brett { fill: var(--papier-tief); stroke: var(--tinte); stroke-width: 2; stroke-linejoin: round; }
+.bild .maserung { fill: none; stroke: var(--linie); stroke-width: 1.1; stroke-linecap: round; }
+.bild .teig { fill: #f7f3ec; stroke: var(--tinte); stroke-width: 2; stroke-linejoin: round; }
+.bild .stueck { fill: transparent; transition: fill .45s ease var(--v, 0ms); }
+.bild .stueck.an { fill: var(--rosa); }
+.bild .schnitt { stroke: var(--tinte); stroke-width: 1.5; stroke-linecap: round; fill: none; }
+.bild .belag { fill: none; stroke: var(--tinte); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.bild .speck { fill: var(--tinte); }
+.buehne .lead { font: 21px/1.35 var(--serif); margin: 4px auto 0; max-width: 24em; text-wrap: balance; }
+.fakten { color: var(--grau); margin: 10px auto 0; max-width: 26em; font-size: 16px; text-wrap: balance; }
+.hinweis-gast { margin: 6px auto 0; max-width: 26em; font: 17px/1.4 var(--serif); }
+
+.schritt { scroll-margin-top: 66px; padding: 0 0 26px; margin: 0 0 26px; border-bottom: 1px solid var(--linie); }
+.schritt:last-child { border-bottom: 0; margin-bottom: 0; }
+.schritt h2 { font: 400 15px/1.3 var(--sans); letter-spacing: .1em; text-transform: uppercase; margin: 0 0 14px; }
+.schritt .gewaehlt { font: 21px/1.3 var(--serif); letter-spacing: 0; text-transform: none; display: block; margin-top: 2px; }
+
+.monatskopf { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.monatsname { font: 21px/1.3 var(--serif); }
+.pfeil {
+  width: 44px; height: 44px; background: none; border: 0; color: var(--tinte);
+  font: 26px/1 var(--serif); cursor: pointer;
+}
+.pfeil:disabled { color: var(--linie); cursor: default; }
+.kalender { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.kalender-rahmen { position: relative; }
+.kalender-rahmen:has(.lader:not([hidden])) { min-height: 340px; }
+.kalender.laedt { opacity: .3; }
+.lader {
+  position: absolute; left: 50%; top: 110px; transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: 12px; white-space: nowrap;
+  background: var(--papier); border: 1px solid var(--tinte); padding: 12px 18px;
+  font: 19px/1.2 var(--serif);
+}
+.stueck-lader { flex: none; width: 50px; height: 34px; overflow: visible; }
+.stueck-lader rect {
+  fill: transparent; stroke: var(--tinte); stroke-width: 2; stroke-linejoin: round;
+  animation: stueck 2s step-end infinite; animation-delay: var(--v);
+}
+.laed-zeile { display: flex; align-items: center; gap: 12px; }
+@keyframes stueck {
+  0% { fill: var(--rosa); }
+  25% { fill: transparent; }
+}
+.wt { text-align: center; color: var(--grau); font-size: 14px; padding-bottom: 4px; }
+.tag {
+  aspect-ratio: 1; min-height: 42px; border: 0; background: none; color: var(--tinte);
+  font: 19px/1 var(--serif); cursor: pointer; padding: 0;
+}
+.tag:hover:not(:disabled) { background: var(--rosa-hell); }
+.tag:disabled { color: rgba(101, 95, 88, .55); cursor: default; }
+.tag.voll { text-decoration: line-through; }
+.tag.heute { box-shadow: inset 0 0 0 1px var(--linie); }
+.tag.aktiv, .tag.aktiv:hover { background: var(--tinte); color: var(--papier); }
+.legende { color: var(--grau); font-size: 15px; margin: 10px 0 0; }
+
+.zeiten { display: flex; flex-wrap: wrap; gap: 8px; }
+.zeit {
+  min-width: 78px; min-height: 46px; padding: 0 14px; background: none; cursor: pointer;
+  border: 1px solid var(--tinte); color: var(--tinte); font: 19px/1 var(--serif);
+}
+.zeit:hover { background: var(--rosa-hell); }
+.zeit[aria-pressed="true"], .zeit[aria-pressed="true"]:hover { background: var(--tinte); color: var(--papier); }
+.leer { color: var(--grau); margin: 0; }
+
+.feld { display: block; margin: 0 0 14px; }
+.feld > span { display: block; font-size: 15px; color: var(--grau); margin-bottom: 3px; }
+.feld input, .feld textarea, .feld select {
+  width: 100%; min-height: 46px; padding: 9px 11px; border: 1px solid var(--tinte); border-radius: 0;
+  background: #f7f3ec; color: var(--tinte); font: 17px/1.3 var(--sans);
+}
+.feld textarea { min-height: 76px; resize: vertical; }
+.zweispaltig { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--tinte); }
+.stepper button { width: 48px; height: 46px; border: 0; background: none; font: 22px/1 var(--serif); color: var(--tinte); cursor: pointer; }
+.stepper button:disabled { color: var(--linie); cursor: default; }
+.stepper input {
+  width: 72px; border: 0; border-inline: 1px solid var(--linie); border-radius: 0; background: #f7f3ec; color: var(--tinte);
+  text-align: center; font: 20px/1 var(--serif); padding: 0; -moz-appearance: textfield; appearance: textfield;
+}
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper input:focus-visible { outline: 2px solid var(--tinte); outline-offset: -2px; }
+
+.knopf {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 12px 22px; border: 1px solid var(--tinte);
+  background: var(--tinte); color: var(--papier); font: 19px/1.2 var(--serif); cursor: pointer; text-decoration: none;
+}
+.knopf:hover:not(:disabled) { background: #33302c; }
+.knopf:disabled { opacity: .55; cursor: wait; }
+.knopf.breit { width: 100%; }
+.knopf.leise { background: none; color: var(--tinte); }
+.knopf.leise:hover:not(:disabled) { background: var(--rosa-hell); }
+.knopf.klein { min-height: 42px; padding: 7px 14px; font-size: 17px; }
+.klein-text { color: var(--grau); font-size: 15px; margin: 12px 0 0; }
+.fehler { color: var(--fehler); margin: 0 0 12px; }
+.falle { position: absolute; left: -9999px; height: 1px; overflow: hidden; }
+
+.ergebnis { scroll-margin-top: 66px; outline: none; }
+.ergebnis h2 { font: 400 30px/1.2 var(--serif); margin: 0 0 12px; }
+.termin { font: 21px/1.4 var(--serif); margin: 0 0 14px; }
+
+.fuss {
+  max-width: 980px; margin: 0 auto; padding: 18px 16px 34px; border-top: 1px solid var(--linie);
+  display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--grau); font-size: 15px;
+}
+
+@media (max-width: 760px) {
+  .seite { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-top: 20px; }
+  .buehne { position: static; }
+  .bild { max-width: 250px; }
+  .buehne .lead { font-size: 19px; }
+  .kopf { padding-top: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bild .stueck { transition: none; }
+  .stueck-lader rect { animation: none; fill: var(--rosa); }
+}
+.gruppe-hinweis { color: var(--grau); font-size: 15px; margin: 10px 0 0; }
+.toast.lang { max-width: min(560px, calc(100vw - 32px)); }
+</style>
+</head>
+<body>
+<header class="kopf">
+  <a class="logo" href="https://www.clauss-flammkuchen.de/" aria-label="Clauß Flammkuchen, zur Startseite">
+    <img src="https://www.clauss-flammkuchen.de/ClaussLogo.svg" alt="Clauß Flammkuchen" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-text',textContent:'Clauß Flammkuchen'}))">
+  </a>
+</header>
+
+<main class="seite">
+  <aside class="buehne">
+    <svg class="skizze" id="bild" viewBox="0 0 400 232" role="img" aria-label="Zeichnung des Innenbereichs: runder Marmortisch, zwei Polstersessel und eine Lampe">
+      <defs><clipPath id="sessel-clip"><path id="sessel-form" d="M62 106 C46 107 40 130 43 152 C45 168 53 177 68 177 L90 177 L90 152 L116 152 C125 152 127 138 116 136 L90 134 C84 124 78 108 71 106 C68 105 65 105.5 62 106 Z"></path></clipPath></defs>
+      <g id="lampe" data-stufe="4">
+        <path d="M200 0 V50"></path>
+        <path class="voll" d="M176 50 H224 L246 86 H154 Z"></path>
+        <path class="fein" d="M188 50 L177 86 M200 50 V86 M212 50 L223 86"></path>
+      </g>
+      <g data-stufe="1"><g id="sessel">
+        <path d="M72 177 L60 214 M116 177 L126 214"></path>
+        <path class="voll" d="M90 154 H124 C131 154 133 160 133 165 C133 173 129 177 122 177 H90 Z"></path>
+        <use href="#sessel-form" class="voll"></use>
+        <path class="fein" clip-path="url(#sessel-clip)" d="M58 100 C50 125 52 160 62 182 M70 100 C62 125 64 160 74 182 M82 112 C74 130 76 160 84 182"></path>
+        <use href="#sessel-form" class="rand"></use>
+      </g></g>
+      <g data-stufe="2" transform="matrix(-1 0 0 1 400 0)">
+        <path d="M72 177 L60 214 M116 177 L126 214"></path>
+        <path class="voll" d="M90 154 H124 C131 154 133 160 133 165 C133 173 129 177 122 177 H90 Z"></path>
+        <use href="#sessel-form" class="voll"></use>
+        <path class="fein" clip-path="url(#sessel-clip)" d="M58 100 C50 125 52 160 62 182 M70 100 C62 125 64 160 74 182 M82 112 C74 130 76 160 84 182"></path>
+        <use href="#sessel-form" class="rand"></use>
+      </g>
+      <g data-stufe="3">
+        <path class="voll" d="M196 150 H204 V204 C204 208 214 209 230 214 H170 C186 209 196 208 196 204 Z"></path>
+        <path class="voll" d="M124 140 V145 C124 150 158 155 200 155 C242 155 276 150 276 145 V140 Z"></path>
+        <ellipse class="voll rand" cx="200" cy="140" rx="76" ry="10"></ellipse>
+        <ellipse class="fein" cx="200" cy="140" rx="71" ry="8"></ellipse>
+        <path class="fein" d="M146 141 C160 136 172 143 186 138 M214 144 C226 139 238 143 252 138"></path>
+      </g>
+      <g data-stufe="3"><g id="glas">
+        <path class="voll" d="M170 114 C168 124 171 128 176 128 C181 128 184 124 182 114 Z"></path>
+        <path d="M176 128 V139 M171 140 H181 M170.500 120 H181.500"></path>
+      </g></g>
+      <g data-stufe="3" transform="matrix(-1 0 0 1 400 0)">
+        <path class="voll" d="M170 114 C168 124 171 128 176 128 C181 128 184 124 182 114 Z"></path>
+        <path d="M176 128 V139 M171 140 H181 M170.500 120 H181.500"></path>
+      </g>
+      <path d="M6 214 H394"></path>
+    </svg>
+    <h1 class="marke">Tisch reservieren</h1>
+    <p class="lead">Ihr sucht euch Tag und Uhrzeit aus, wir decken den Tisch.</p>
+    <p class="fakten" id="fakten"></p>
+    <p class="hinweis-gast" id="hinweis" hidden></p>
+  </aside>
+
+  <section id="ablauf" aria-label="Reservierung">
+    <div class="schritt">
+      <h2 id="kopf-pers">Wie viele seid ihr?</h2>
+      <div class="stepper" role="group" aria-labelledby="kopf-pers">
+        <button type="button" id="weniger" aria-label="Eine Person weniger">−</button>
+        <input id="personen" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="30" value="2" aria-label="Anzahl Personen" enterkeyhint="done">
+        <button type="button" id="mehr" aria-label="Eine Person mehr">+</button>
+      </div>
+      <p class="gruppe-hinweis" id="gruppe-hinweis"></p>
+    </div>
+
+    <div class="schritt">
+      <h2 id="kopf-tag">Tag</h2>
+      <div class="monatskopf">
+        <button type="button" class="pfeil" id="zurueck" aria-label="Voriger Monat">‹</button>
+        <div class="monatsname" id="monatsname" aria-live="polite"></div>
+        <button type="button" class="pfeil" id="vor" aria-label="Nächster Monat">›</button>
+      </div>
+      <div class="kalender-rahmen">
+        <div class="kalender" id="kalender"></div>
+        <div class="lader" id="lader" role="status">Freie Tage werden geladen …</div>
+      </div>
+      <p class="legende">Durchgestrichene Tage sind für eure Gruppengröße ausgebucht.</p>
+      <p class="fehler" id="fehler-kalender" hidden></p>
+    </div>
+
+    <div class="schritt" id="schritt-zeit" hidden>
+      <h2 id="kopf-zeit">Uhrzeit</h2>
+      <div class="zeiten" id="zeiten" aria-live="polite"></div>
+    </div>
+
+    <form class="schritt" id="formular" hidden novalidate>
+      <h2>Eure Angaben</h2>
+      <label class="feld"><span>Name</span><input name="name" autocomplete="name" required maxlength="80"></label>
+      <label class="feld"><span>Telefon</span><input name="telefon" type="tel" autocomplete="tel" required maxlength="25"></label>
+      <label class="feld"><span>E-Mail für die Bestätigung</span><input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+      <label class="feld"><span>Anmerkung (freiwillig)</span><textarea name="anmerkung" maxlength="500" placeholder="z. B. Kinderstuhl …"></textarea></label>
+      <div class="falle" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="fehler" id="fehler" role="alert" hidden></p>
+      <button class="knopf breit" id="absenden" type="submit">Tisch reservieren</button>
+      <p class="klein-text">Eure Reservierung gilt sofort, ihr bekommt eine Bestätigung per E-Mail.</p>
+    </form>
+  </section>
+
+  <section id="ergebnis" class="ergebnis" hidden tabindex="-1"></section>
+</main>
+
+<footer class="fuss">
+  <span>Hermann-Beuttenmüllerstraße 10, 75015 Bretten</span>
+  <a href="tel:+4972529009234">07252 9009234</a>
+  <a href="https://www.clauss-flammkuchen.de/impressum/">Impressum</a>
+  <a href="https://www.clauss-flammkuchen.de/datenschutz/">Datenschutz</a>
+</footer>
+
+<script>
+/* ===== EINSTELLUNG =====
+   Hier die Adresse der Web-App eintragen (Apps Script: Bereitstellen > Web-App, endet auf /exec).
+   Die Anführungszeichen bleiben stehen. */
+window.TISCH_API_URL = 'https://script.google.com/macros/s/AKfycbwyvh4f4cxjiOzW-TeVhQnsNsWwJu1HVblAo7mTfcxJJniVOvRBpEsuZiWtmoE8FkNHrg/exec';
+</script>
+<script>
+/* Gemeinsame Helfer für Zwischenseite, Kundenseite und Teamseite */
+window.Tisch = (function () {
+  const WOCHENTAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const NS = 'http://www.w3.org/2000/svg';
+
+  class ApiFehler extends Error {
+    constructor(text, code) { super(text); this.code = code || ''; }
+  }
+
+  async function api(aktion, daten) {
+    const koerper = Object.assign({ aktion: aktion }, daten || {});
+    let antwort;
+    if (window.TISCH_DEMO) {
+      antwort = await window.TISCH_DEMO(koerper);
+    } else {
+      const url = window.TISCH_API_URL;
+      if (!url || !/^https:/.test(url)) throw new ApiFehler('Die Seite ist noch nicht eingerichtet: Die Adresse der Web-App (TISCH_API_URL) fehlt noch.');
+      const stopp = new AbortController();
+      const uhr = setTimeout(function () { stopp.abort(); }, 40000);
+      try {
+        // text/plain, damit der Browser ohne Vorabfrage (CORS) direkt an Apps Script senden kann
+        const r = await fetch(url, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(koerper), redirect: 'follow', signal: stopp.signal,
+        });
+        antwort = await r.json();
+      } catch (e) {
+        throw new ApiFehler('Keine Verbindung. Bitte prüft das Internet und versucht es nochmal.', 'netz');
+      } finally {
+        clearTimeout(uhr);
+      }
+    }
+    if (!antwort.ok) throw new ApiFehler(antwort.fehler, antwort.code);
+    return antwort;
+  }
+
+  function teile(datum) { return datum.split('-').map(Number); }
+  function dUtc(datum) { const p = teile(datum); return new Date(Date.UTC(p[0], p[1] - 1, p[2])); }
+  function datumLang(datum) {
+    const d = dUtc(datum);
+    return WOCHENTAGE[d.getUTCDay()] + ', ' + d.getUTCDate() + '. ' + MONATE[d.getUTCMonth()];
+  }
+  function iso(d) { return d.toISOString().slice(0, 10); }
+  function plusTage(datum, n) { return iso(new Date(dUtc(datum).getTime() + n * 864e5)); }
+
+  /** Baut Elemente sicher: Texte werden nie als HTML ausgewertet. */
+  function h(tag, attr) {
+    const el = document.createElement(tag);
+    Object.entries(attr || {}).forEach(function (e) {
+      const k = e[0], v = e[1];
+      if (v === false || v === null || v === undefined) return;
+      if (k === 'text') el.textContent = v;
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else if (k === 'class') el.className = v;
+      else if (v === true) el.setAttribute(k, '');
+      else el.setAttribute(k, v);
+    });
+    Array.prototype.slice.call(arguments, 2).flat().forEach(function (k) {
+      if (k === null || k === undefined || k === false) return;
+      el.append(k);
+    });
+    return el;
+  }
+
+  function speicherLesen(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function speicherSchreiben(k, v) {
+    try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* ohne Speicher geht es auch */ }
+  }
+
+  function neu(tag, attr) {
+    const el = document.createElementNS(NS, tag);
+    Object.keys(attr || {}).forEach(function (k) { el.setAttribute(k, attr[k]); });
+    return el;
+  }
+
+  /** Immer gleiche "Zufallszahlen", damit der Belag bei jedem Laden gleich aussieht. */
+  function zufall(start) {
+    let x = start;
+    return function () { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  }
+
+  /**
+   * Zeichnet einen Flammkuchen auf einem Holzbrett, in vier Stücke geschnitten.
+   * Gibt eine Funktion zurück, die so viele Stücke rosa färbt, wie man ihr sagt (0 bis 4).
+   */
+  function flammkuchen(svg, kennung) {
+    const id = kennung || 'fk';
+    svg.setAttribute('viewBox', '0 0 400 240');
+    const z = zufall(7);
+    // Brett mit Griff
+    const griff = neu('path', { class: 'brett', d: 'M344 104 H382 a12 12 0 0 1 12 12 v24 a12 12 0 0 1 -12 12 H344 Z' });
+    const loch = neu('circle', { class: 'linie', cx: 381, cy: 128, r: 5.5 });
+    const brett = neu('rect', { class: 'brett', x: 8, y: 34, width: 346, height: 188, rx: 14 });
+    svg.append(griff, brett, loch);
+    [[22, 50, 120], [250, 46, 330], [30, 210, 150], [214, 212, 336]].forEach(function (m) {
+      svg.append(neu('path', { class: 'maserung', d: 'M' + m[0] + ' ' + m[1] + ' q ' + (m[2] - m[0]) / 2 + ' -5 ' + (m[2] - m[0]) + ' 0' }));
+    });
+    // Teig: abgerundetes Rechteck mit leicht welligem Rand
+    const x0 = 36, x1 = 326, y0 = 60, y1 = 196, r = 26;
+    const pfad = [];
+    const welle = function (i) { return Math.sin(i * 1.7) * 2.2 + Math.sin(i * 0.63) * 1.6; };
+    let i = 0;
+    const punkt = function (x, y, nx, ny) { const w = welle(i++); pfad.push((x + nx * w).toFixed(1) + ' ' + (y + ny * w).toFixed(1)); };
+    for (let x = x0 + r; x <= x1 - r; x += 12) punkt(x, y0, 0, -1);
+    for (let a = -90; a <= 0; a += 18) punkt(x1 - r + r * Math.cos(a * Math.PI / 180), y0 + r + r * Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180));
+    for (let y = y0 + r; y <= y1 - r; y += 12) punkt(x1, y, 1, 0);
+    for (let a = 0; a <= 90; a += 18) punkt(x1 - r + r * Math.cos(a * Math.PI / 180), y1 - r + r * Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180));
+    for (let x = x1 - r; x >= x0 + r; x -= 12) punkt(x, y1, 0, 1);
+    for (let a = 90; a <= 180; a += 18) punkt(x0 + r + r * Math.cos(a * Math.PI / 180), y1 - r + r * Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180));
+    for (let y = y1 - r; y >= y0 + r; y -= 12) punkt(x0, y, -1, 0);
+    for (let a = 180; a <= 270; a += 18) punkt(x0 + r + r * Math.cos(a * Math.PI / 180), y0 + r + r * Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180));
+    const umriss = 'M' + pfad.join(' L') + ' Z';
+    const defs = neu('defs');
+    const clip = neu('clipPath', { id: id + '-teig' });
+    clip.append(neu('path', { d: umriss }));
+    defs.append(clip);
+    svg.append(defs, neu('path', { class: 'teig', d: umriss }));
+    // Vier Stücke
+    const breite = (x1 - x0) / 4;
+    const gruppe = neu('g', { 'clip-path': 'url(#' + id + '-teig)' });
+    const stuecke = [];
+    for (let s = 0; s < 4; s++) {
+      const st = neu('rect', { class: 'stueck', x: x0 - 8 + s * breite + (s ? 8 : 0), y: y0 - 8, width: breite + (s === 0 || s === 3 ? 8 : 0), height: y1 - y0 + 16 });
+      st.style.setProperty('--v', s * 90 + 'ms');
+      stuecke.push(st);
+      gruppe.append(st);
+    }
+    // Belag: Zwiebelringe und Speckwürfel
+    for (let s = 0; s < 4; s++) {
+      for (let n = 0; n < 9; n++) {
+        const bx = x0 + s * breite + 12 + z() * (breite - 24);
+        const by = y0 + 14 + z() * (y1 - y0 - 28);
+        if (n % 2) {
+          const w = z() * 360, rr = 5 + z() * 4;
+          const a1 = w * Math.PI / 180, a2 = (w + 150 + z() * 60) * Math.PI / 180;
+          gruppe.append(neu('path', {
+            class: 'belag',
+            d: 'M' + (bx + rr * Math.cos(a1)).toFixed(1) + ' ' + (by + rr * Math.sin(a1)).toFixed(1) +
+              ' A' + rr.toFixed(1) + ' ' + rr.toFixed(1) + ' 0 0 1 ' + (bx + rr * Math.cos(a2)).toFixed(1) + ' ' + (by + rr * Math.sin(a2)).toFixed(1),
+          }));
+        } else {
+          const g = 4 + z() * 2;
+          gruppe.append(neu('rect', {
+            class: 'speck', x: (bx - g / 2).toFixed(1), y: (by - g / 2).toFixed(1), width: g.toFixed(1), height: g.toFixed(1), rx: 1,
+            transform: 'rotate(' + Math.round(z() * 90) + ' ' + bx.toFixed(1) + ' ' + by.toFixed(1) + ')',
+          }));
+        }
+      }
+    }
+    for (let s = 1; s < 4; s++) {
+      const sx = x0 + s * breite;
+      gruppe.append(neu('path', { class: 'schnitt', d: 'M' + (sx - 3) + ' ' + (y0 - 6) + ' L' + (sx + 3) + ' ' + (y1 + 6) }));
+    }
+    svg.append(gruppe, neu('path', { class: 'teig', d: umriss, style: 'fill:none' }));
+    return function stueckeFaerben(anzahl) {
+      stuecke.forEach(function (st, n) { st.classList.toggle('an', n < anzahl); });
+    };
+  }
+
+  /** Lade-Animation: vier Flammkuchen-Stücke, die nacheinander rosa werden. */
+  function ladeStuecke() {
+    const svg = neu('svg', { viewBox: '0 0 50 34', class: 'stueck-lader', 'aria-hidden': 'true' });
+    for (let n = 0; n < 4; n++) {
+      const r = neu('rect', { x: 1 + n * 12.3, y: 2, width: 10.5, height: 30, rx: n === 0 || n === 3 ? 4 : 1 });
+      r.style.setProperty('--v', (n * 0.5).toFixed(1) + 's');
+      svg.append(r);
+    }
+    return svg;
+  }
+
+  return { api, ApiFehler, datumLang, plusTage, h, speicherLesen, speicherSchreiben, flammkuchen, ladeStuecke, WOCHENTAGE, MONATE };
+})();
+</script>
+<script>
+(function () {
+  const { api, datumLang, plusTage, h, MONATE } = Tisch;
+  const personenText = function (n) { return n + (Number(n) === 1 ? ' Person' : ' Personen'); };
+  const $ = function (id) { return document.getElementById(id); };
+  const faerben = function (stufe) {
+    $('bild').querySelectorAll('[data-stufe]').forEach(function (t) { t.classList.toggle('an', Number(t.dataset.stufe) <= stufe); });
+  };
+  $('lader').prepend(Tisch.ladeStuecke());
+  const zustand = { info: null, monat: null, tage: {}, datum: null, zeit: null, personen: 2 };
+  let monatAnfrage = 0;
+
+  function telLink(t) { return 'tel:' + t.replace(/[^+\d]/g, '').replace(/^0/, '+49'); }
+
+  function angabenKomplett() {
+    const f = $('formular');
+    return f.name.value.trim().length >= 2 && f.telefon.value.replace(/\D/g, '').length >= 6 && /^\S+@\S+\.\S{2,}$/.test(f.email.value.trim());
+  }
+
+  function fortschritt() {
+    faerben(!zustand.datum ? 0 : !zustand.zeit ? 1 : angabenKomplett() ? 3 : 2);
+    $('kopf-tag').textContent = 'Tag';
+    if (zustand.datum) $('kopf-tag').append(h('span', { class: 'gewaehlt', text: datumLang(zustand.datum) }));
+    $('kopf-zeit').textContent = 'Uhrzeit';
+    if (zustand.zeit) $('kopf-zeit').append(h('span', { class: 'gewaehlt', text: zustand.zeit + ' Uhr' }));
+  }
+
+  function monatPlus(monat, n) {
+    const p = monat.split('-').map(Number);
+    return new Date(Date.UTC(p[0], p[1] - 1 + n, 1)).toISOString().slice(0, 7);
+  }
+
+  function ladenZeigen(an) {
+    $('lader').hidden = !an;
+    $('kalender').classList.toggle('laedt', an);
+  }
+
+  /* Ein Monat wird einmal geladen: je Tag und Uhrzeit die größte Gruppe, die noch passt.
+     Personenzahl ändern und Tag anklicken geht dann ohne neues Laden. */
+  function tagStatus(tag) {
+    if (!tag) return 'zu';
+    return Object.keys(tag).some(function (t) { return tag[t] >= zustand.personen; }) ? 'frei' : 'voll';
+  }
+
+  function freieZeitenAm(datum) {
+    const tag = (zustand.tage[datum.slice(0, 7)] || {})[datum];
+    return tag ? Object.keys(tag).sort().filter(function (t) { return tag[t] >= zustand.personen; }) : [];
+  }
+
+  const laufend = {};
+  function monatHolen(monat) {
+    if (zustand.tage[monat]) return Promise.resolve(zustand.tage[monat]);
+    if (!laufend[monat]) {
+      laufend[monat] = api('monat', { monat: monat }).then(function (a) {
+        zustand.tage[monat] = a.tage;
+        return a.tage;
+      }).finally(function () { delete laufend[monat]; });
+    }
+    return laufend[monat];
+  }
+
+  function vorladen(monat) {
+    const letzter = plusTage(zustand.info.heute, zustand.info.tageVoraus).slice(0, 7);
+    if (monat <= letzter) monatHolen(monat).catch(function () { /* wird beim Klick nochmal versucht */ });
+  }
+
+  async function monatZeigen(monat) {
+    zustand.monat = monat;
+    const nr = ++monatAnfrage;
+    const p = monat.split('-').map(Number);
+    $('monatsname').textContent = MONATE[p[1] - 1] + ' ' + p[0];
+    const letzter = plusTage(zustand.info.heute, zustand.info.tageVoraus).slice(0, 7);
+    $('zurueck').disabled = monat <= zustand.info.heute.slice(0, 7);
+    $('vor').disabled = monat >= letzter;
+    if (!zustand.tage[monat]) {
+      ladenZeigen(true);
+      kalenderZeichnen(monat, null);
+      try {
+        await monatHolen(monat);
+      } catch (e) {
+        if (nr !== monatAnfrage) return;
+        ladenZeigen(false);
+        $('fehler-kalender').textContent = e.message;
+        $('fehler-kalender').hidden = false;
+        return;
+      }
+    }
+    if (nr !== monatAnfrage) return;
+    $('fehler-kalender').hidden = true;
+    ladenZeigen(false);
+    kalenderZeichnen(monat, zustand.tage[monat]);
+    vorladen(monatPlus(monat, 1));
+  }
+
+  function kalenderZeichnen(monat, tage) {
+    const k = $('kalender');
+    k.replaceChildren();
+    ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach(function (t) { k.append(h('div', { class: 'wt', text: t, 'aria-hidden': 'true' })); });
+    const p = monat.split('-').map(Number);
+    const versatz = (new Date(Date.UTC(p[0], p[1] - 1, 1)).getUTCDay() + 6) % 7;
+    const anzahl = new Date(Date.UTC(p[0], p[1], 0)).getUTCDate();
+    for (let i = 0; i < versatz; i++) k.append(h('div'));
+    for (let t = 1; t <= anzahl; t++) {
+      const datum = monat + '-' + String(t).padStart(2, '0');
+      const status = tage ? tagStatus(tage[datum]) : 'lädt';
+      const klassen = ['tag'];
+      if (status === 'voll') klassen.push('voll');
+      if (datum === zustand.info.heute) klassen.push('heute');
+      if (datum === zustand.datum) klassen.push('aktiv');
+      k.append(h('button', {
+        type: 'button', class: klassen.join(' '), text: String(t), disabled: status !== 'frei',
+        'aria-label': datumLang(datum) + (status === 'voll' ? ', ausgebucht' : status === 'zu' ? ', nicht buchbar' : ''),
+        'aria-pressed': datum === zustand.datum ? 'true' : 'false',
+        onclick: function () { tagWaehlen(datum); },
+      }));
+    }
+  }
+
+  function tagWaehlen(datum, zeitBehalten) {
+    const vorher = zustand.zeit;
+    zustand.datum = datum;
+    zustand.zeit = null;
+    const zeiten = freieZeitenAm(datum);
+    if (zeitBehalten && zeiten.indexOf(vorher) >= 0) zustand.zeit = vorher;
+    $('formular').hidden = !zustand.zeit;
+    fortschritt();
+    kalenderZeichnen(zustand.monat, zustand.tage[zustand.monat]);
+    $('schritt-zeit').hidden = false;
+    const z = $('zeiten');
+    if (!zeitBehalten && innerWidth <= 760) $('schritt-zeit').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!zeiten.length) {
+      z.replaceChildren(h('p', { class: 'leer', text: 'An diesem Tag ist für ' + personenText(zustand.personen) + ' nichts mehr frei. Bitte wählt einen anderen Tag oder ruft uns an.' }));
+      return;
+    }
+    z.replaceChildren.apply(z, zeiten.map(function (t) {
+      return h('button', {
+        type: 'button', class: 'zeit', text: t, 'aria-pressed': t === zustand.zeit ? 'true' : 'false',
+        onclick: function (ev) {
+          zustand.zeit = t;
+          z.querySelectorAll('.zeit').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+          ev.currentTarget.setAttribute('aria-pressed', 'true');
+          $('formular').hidden = false;
+          fortschritt();
+          if (innerWidth <= 760) $('formular').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        },
+      });
+    }));
+  }
+
+  function personenSetzen(n, neuZeichnen) {
+    const i = zustand.info;
+    zustand.personen = Math.min(i.personenMax, Math.max(i.personenMin, n));
+    $('personen').value = zustand.personen;
+    $('personen').max = i.personenMax;
+    $('personen').min = i.personenMin;
+    $('weniger').disabled = zustand.personen <= i.personenMin;
+    $('mehr').disabled = zustand.personen >= i.personenMax;
+    $('gruppe-hinweis').replaceChildren(zustand.personen >= i.personenMax
+      ? h('span', {}, 'Ihr seid mehr? Ruft uns an unter ', h('a', { href: telLink(i.telefon), text: i.telefon }), ', dann finden wir eine Lösung.')
+      : '');
+    if (neuZeichnen) personenGeaendert();
+  }
+
+  /** Personenzahl geändert: Kalender und Uhrzeiten sofort neu zeichnen, ohne Laden. */
+  function personenGeaendert() {
+    const tage = zustand.tage[zustand.monat];
+    if (!tage) return;
+    kalenderZeichnen(zustand.monat, tage);
+    const datum = zustand.datum;
+    if (datum && tagStatus(tage[datum]) === 'frei') {
+      tagWaehlen(datum, true);
+    } else if (datum) {
+      zustand.datum = null;
+      zustand.zeit = null;
+      $('schritt-zeit').hidden = true;
+      $('formular').hidden = true;
+      fortschritt();
+      kalenderZeichnen(zustand.monat, tage);
+    }
+  }
+
+  function fehlerZeigen(text) {
+    $('fehler').textContent = text;
+    $('fehler').hidden = !text;
+  }
+
+  async function absenden(ev) {
+    ev.preventDefault();
+    const f = ev.target;
+    const name = f.name.value.trim(), telefon = f.telefon.value.trim(), email = f.email.value.trim();
+    if (name.length < 2) { fehlerZeigen('Bitte gebt euren Namen an.'); f.name.focus(); return; }
+    if (telefon.replace(/\D/g, '').length < 6) { fehlerZeigen('Bitte gebt eine Telefonnummer an.'); f.telefon.focus(); return; }
+    if (!/^\S+@\S+\.\S{2,}$/.test(email)) { fehlerZeigen('Bitte gebt eine gültige E-Mail-Adresse an.'); f.email.focus(); return; }
+    fehlerZeigen('');
+    const knopf = $('absenden');
+    knopf.disabled = true;
+    knopf.textContent = 'Wird reserviert …';
+    try {
+      const r = await api('buchen', {
+        datum: zustand.datum, von: zustand.zeit, personen: zustand.personen, name: name, telefon: telefon, email: email,
+        anmerkung: f.anmerkung.value, website: f.website.value,
+      });
+      erfolg(r);
+    } catch (e) {
+      if (e.code === 'vergeben') {
+        const datum = zustand.datum;
+        zustand.tage = {};
+        await monatZeigen(zustand.monat);
+        tagWaehlen(datum);
+        $('zeiten').prepend(h('p', { class: 'fehler', text: e.message, style: 'flex-basis:100%' }));
+      } else {
+        fehlerZeigen(e.message);
+      }
+    } finally {
+      knopf.disabled = false;
+      knopf.textContent = 'Tisch reservieren';
+    }
+  }
+
+  function ergebnisZeigen(kinder) {
+    $('ablauf').hidden = true;
+    const e = $('ergebnis');
+    e.replaceChildren.apply(e, kinder);
+    e.hidden = false;
+    e.focus({ preventScroll: true });
+    if (innerWidth <= 760) e.scrollIntoView({ block: 'start' });
+  }
+
+  function erfolg(r) {
+    faerben(4);
+    ergebnisZeigen([
+      h('h2', { text: 'Euer Tisch ist reserviert.' }),
+      h('p', { class: 'termin' }, datumLang(r.datum), h('br'), r.von + ' Uhr, ' + personenText(r.personen)),
+      h('p', { text: 'Die Bestätigung geht an ' + r.email + '. Darin findet ihr auch den Link zum Stornieren.' }),
+      h('p', { text: 'Wir freuen uns auf euch!' }),
+    ]);
+  }
+
+  async function stornoAnsicht(code) {
+    faerben(4);
+    ergebnisZeigen([h('p', { text: 'Reservierung wird geladen …' })]);
+    let r;
+    try {
+      r = await api('storno_info', { code: code });
+    } catch (e) {
+      ergebnisZeigen([h('h2', { text: 'Reservierung nicht gefunden' }), h('p', { text: e.message })]);
+      return;
+    }
+    const termin = h('p', { class: 'termin' }, datumLang(r.datum), h('br'), r.von + ' Uhr, ' + personenText(r.personen));
+    if (r.status !== 'aktiv') {
+      faerben(0);
+      ergebnisZeigen([h('h2', { text: 'Diese Reservierung ist schon storniert.' }), termin]);
+      return;
+    }
+    if (!r.stornierbar) {
+      ergebnisZeigen([
+        h('h2', { text: 'Bitte ruft uns an' }), termin,
+        h('p', {}, 'Online stornieren geht nur bis ' + r.stornoStunden + ' Stunden vorher. Ihr erreicht uns unter ',
+          h('a', { href: telLink(r.telefon), text: r.telefon }), '.'),
+      ]);
+      return;
+    }
+    const meldung = h('p', { class: 'fehler', hidden: true, role: 'alert' });
+    const knopf = h('button', {
+      class: 'knopf', type: 'button', text: 'Reservierung stornieren',
+      onclick: async function () {
+        knopf.disabled = true;
+        knopf.textContent = 'Wird storniert …';
+        try {
+          await api('stornieren', { code: code });
+          faerben(0);
+          ergebnisZeigen([
+            h('h2', { text: 'Eure Reservierung ist storniert.' }), termin,
+            h('a', { class: 'knopf leise', href: location.pathname, text: 'Neuen Termin wählen' }),
+          ]);
+        } catch (e) {
+          meldung.textContent = e.message;
+          meldung.hidden = false;
+          knopf.disabled = false;
+          knopf.textContent = 'Reservierung stornieren';
+        }
+      },
+    });
+    ergebnisZeigen([h('h2', { text: 'Reservierung stornieren?' }), termin, meldung, knopf]);
+  }
+
+  async function start() {
+    const code = new URLSearchParams(location.search).get('storno');
+    if (code) { stornoAnsicht(code); return; }
+    try {
+      const a = await api('start');
+      zustand.info = a;
+      zustand.tage[a.monat] = a.tage;
+    } catch (e) {
+      ladenZeigen(false);
+      $('fehler-kalender').textContent = e.message;
+      $('fehler-kalender').hidden = false;
+      return;
+    }
+    const i = zustand.info;
+    $('fakten').textContent = 'Online für bis zu ' + i.personenMax + ' Personen. Euer Tisch ist den ganzen Abend für euch reserviert.';
+    if (i.hinweis) { $('hinweis').textContent = i.hinweis; $('hinweis').hidden = false; }
+    personenSetzen(2, false);
+    $('weniger').onclick = function () { personenSetzen(zustand.personen - 1, true); };
+    $('mehr').onclick = function () { personenSetzen(zustand.personen + 1, true); };
+    // Personenzahl auch direkt eintippen
+    $('personen').addEventListener('input', function (ev) {
+      const n = parseInt(ev.target.value, 10);
+      if (!n) return; // leer lassen, während getippt wird
+      if (n !== zustand.personen) personenSetzen(n, true);
+      if (n > i.personenMax) ev.target.value = zustand.personen;
+    });
+    $('personen').addEventListener('change', function (ev) {
+      personenSetzen(parseInt(ev.target.value, 10) || zustand.personen, false);
+    });
+    $('personen').addEventListener('focus', function (ev) { ev.target.select(); });
+    $('personen').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') ev.target.blur(); });
+    $('zurueck').onclick = function () { monatZeigen(monatPlus(zustand.monat, -1)); };
+    $('vor').onclick = function () { monatZeigen(monatPlus(zustand.monat, 1)); };
+    $('formular').addEventListener('submit', absenden);
+    $('formular').addEventListener('input', function () { fehlerZeigen(''); fortschritt(); });
+    monatZeigen(i.heute.slice(0, 7));
+  }
+  start();
+})();
+</script>
+</body>
+</html>
