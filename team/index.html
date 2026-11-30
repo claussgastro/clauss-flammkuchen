@@ -1,0 +1,1246 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Übersicht Reservierungen – Clauß</title>
+<style>
+:root {
+  color-scheme: light;
+  --papier: #efe9df;
+  --papier-tief: #e8e0d4;
+  --karte: #f8f4ee;
+  --tinte: #111111;
+  --grau: #655f58;
+  --rosa: #d8b3c1;
+  --rosa-hell: #ecd9e0;
+  --iglu: #9fbfcf;
+  --iglu-hell: #dbe8ee;
+  --notiz: #f3e3a3;
+  --linie: rgba(17, 17, 17, .18);
+  --linie-stark: rgba(17, 17, 17, .4);
+  --fehler: #8c2a2a;
+  --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--papier); color: var(--tinte); font: 16px/1.45 var(--sans); }
+[hidden] { display: none !important; }
+a { color: inherit; text-underline-offset: 3px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; }
+
+.kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--linie); }
+.kopf h1 { font: 400 24px/1.2 var(--serif); margin: 0; }
+.kopf .rechts { display: flex; align-items: center; gap: 14px; color: var(--grau); font-size: 14px; }
+.link-knopf { background: none; border: 0; padding: 0; color: var(--grau); text-decoration: underline; cursor: pointer; font-size: 14px; min-height: 40px; }
+
+.anmelden { max-width: 340px; margin: 56px auto; padding: 0 16px; }
+.anmelden h2 { font: 400 26px/1.2 var(--serif); margin: 0 0 18px; }
+.feld { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; font-size: 14px; color: var(--grau); }
+.feld input { font: 18px var(--sans); padding: 10px 12px; border: 1px solid var(--linie-stark); background: #fff; color: var(--tinte); border-radius: 0; }
+.knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--tinte); background: var(--tinte); color: var(--papier); cursor: pointer; font: 16px var(--sans); text-decoration: none; }
+.knopf.leise { background: transparent; color: var(--tinte); }
+.knopf.breit { width: 100%; }
+.knopf:disabled { opacity: .5; cursor: default; }
+.fehler { color: var(--fehler); font-size: 14px; margin: 0 0 12px; }
+.hinweis { color: var(--grau); font-size: 14px; }
+
+.seite { padding: 18px 20px 60px; max-width: 1500px; margin: 0 auto; }
+
+/* Tag wählen */
+.tagwahl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tagwahl .pfeil { width: 40px; height: 40px; border: 1px solid var(--linie-stark); background: transparent; cursor: pointer; font-size: 22px; line-height: 1; }
+.tagwahl .pfeil:hover { background: var(--papier-tief); }
+.tagname { font: 400 clamp(24px, 3vw, 32px)/1.15 var(--serif); margin: 0 6px; min-width: 0; }
+.tagname small { display: block; font: 14px var(--sans); color: var(--grau); letter-spacing: .02em; }
+.tagwahl input[type=date] { font: 15px var(--sans); padding: 7px 8px; border: 1px solid var(--linie-stark); background: transparent; color: var(--tinte); border-radius: 0; }
+
+.leiste { display: flex; gap: 6px; overflow-x: auto; padding: 14px 0 4px; scrollbar-width: thin; }
+.leiste button {
+  flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 64px; padding: 7px 6px 6px;
+  border: 1px solid var(--linie); background: transparent; cursor: pointer; font-size: 12px; color: var(--grau);
+}
+.leiste button b { font: 400 19px/1.1 var(--serif); color: var(--tinte); }
+.leiste button .menge { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--tinte); }
+.leiste button .punkt { width: 7px; height: 7px; border-radius: 50%; background: var(--iglu); display: inline-block; }
+.leiste button .punkt.aus { background: transparent; box-shadow: inset 0 0 0 1px var(--linie-stark); }
+.leiste button .menge.ohne { color: var(--grau); }
+.leiste button .fuell { width: 100%; height: 4px; background: var(--papier-tief); position: relative; margin-top: 3px; }
+.leiste button .fuell span { position: absolute; inset: 0 auto 0 0; background: var(--rosa); }
+.leiste button[aria-pressed=true] { border-color: var(--tinte); background: var(--karte); box-shadow: inset 0 -3px 0 var(--tinte); }
+.leiste button.zu { opacity: .55; }
+
+/* Zahlen des Tages */
+.zahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0 22px; }
+.zahl { background: var(--karte); border: 1px solid var(--linie); padding: 12px 14px; }
+.zahl .titel { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--grau); }
+.zahl .wert { font: 400 30px/1.15 var(--serif); margin-top: 2px; }
+.zahl .wert small { font: 15px var(--sans); color: var(--grau); }
+.zahl .balken { height: 6px; background: var(--papier-tief); margin-top: 8px; position: relative; overflow: hidden; }
+.zahl .balken span { position: absolute; inset: 0 auto 0 0; background: var(--rosa); }
+.zahl .balken.ueber span { background: var(--fehler); }
+.zahl .klein { font-size: 13px; color: var(--grau); margin-top: 4px; }
+.zahl.iglu { background: var(--iglu-hell); }
+
+/* Zeitstrahl */
+.strahl-rahmen { background: var(--karte); border: 1px solid var(--linie); position: relative; overflow-x: auto; }
+.strahl { position: relative; min-width: 100%; }
+.achse { position: sticky; top: 0; height: 34px; border-bottom: 1px solid var(--linie-stark); background: var(--karte); z-index: 3; }
+.achse .stunde { position: absolute; top: 8px; transform: translateX(-50%); font: 15px var(--serif); }
+.achse .viertel { position: absolute; bottom: 0; width: 1px; height: 6px; background: var(--linie-stark); }
+.gitter { position: absolute; top: 34px; bottom: 0; width: 1px; background: var(--linie); }
+.gitter.halb { background: rgba(17, 17, 17, .07); }
+.jetzt { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--fehler); z-index: 4; }
+.jetzt::before { content: "jetzt"; position: absolute; top: 2px; left: 5px; font-size: 11px; color: var(--fehler); font-weight: 600; }
+
+.bereich { position: relative; border-bottom: 1px solid var(--linie); }
+.bereich-name {
+  position: sticky; left: 0; z-index: 2; display: inline-block; padding: 6px 10px; font-size: 12px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--grau); background: var(--karte);
+}
+.bereich.iglu-bereich { background: linear-gradient(var(--iglu-hell), var(--iglu-hell)); background-color: var(--iglu-hell); }
+.bereich.iglu-bereich .bereich-name { background: var(--iglu-hell); }
+.spuren { position: relative; }
+
+.buchung {
+  position: absolute; width: 250px; display: flex; gap: 9px; align-items: flex-start; text-align: left;
+  padding: 7px 9px 7px 7px; border: 1px solid var(--linie-stark); border-left: 5px solid var(--rosa);
+  background: #fffdf9; cursor: pointer; box-shadow: 0 1px 0 rgba(17, 17, 17, .06); transition: transform .12s, box-shadow .12s;
+}
+.buchung:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(17, 17, 17, .12); z-index: 5; }
+.buchung::before { content: ""; position: absolute; left: -5px; top: -7px; width: 9px; height: 9px; border-radius: 50%; background: var(--tinte); transform: translateX(-2px); }
+.buchung.iglu { border-left-color: var(--iglu-farbe, var(--iglu)); background: #fbfdfe; }
+.buchung.storniert { opacity: .45; }
+.buchung.storniert .name { text-decoration: line-through; }
+.pers { flex: none; width: 38px; height: 38px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--rosa-hell); font: 600 17px/1 var(--sans); }
+.pers small { font: 9px/1 var(--sans); letter-spacing: .04em; margin-top: 1px; color: var(--grau); }
+.buchung.iglu .pers { background: var(--iglu-hell); }
+.buchung.gross .pers { background: var(--tinte); color: var(--papier); }
+.buchung.gross .pers small { color: var(--papier-tief); }
+.text { min-width: 0; flex: 1; }
+.zeile1 { display: flex; align-items: baseline; gap: 6px; }
+.uhr { font: 600 14px var(--sans); }
+.name { text-align: left; font-weight: 500; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+.marken { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.marke { font-size: 11px; padding: 1px 6px; border: 1px solid var(--linie); color: var(--grau); white-space: nowrap; }
+.marke.iglu { border-color: transparent; background: var(--iglu-farbe, var(--iglu)); color: var(--tinte); }
+.notiz { margin-top: 5px; padding: 3px 6px; background: var(--notiz); font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.notiz::before { content: "Anmerkung: "; font-weight: 600; }
+/* Angekommen */
+.buchung.mit-haken { padding-right: 40px; }
+.haken {
+  position: absolute; right: 7px; top: 7px; width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--linie-stark); background: #fff; display: flex; align-items: center; justify-content: center;
+  font: 700 15px/1 var(--sans); color: transparent; cursor: pointer;
+}
+.haken:hover { border-color: #3f8a4e; color: #3f8a4e; }
+.buchung.da { background: #e7f3e8; border-color: #9cc9a3; border-left: 5px solid #3f8a4e; }
+.buchung.da .pers { background: #3f8a4e; color: #fff; }
+.buchung.da .pers small { color: #dcefdf; }
+.buchung.da .haken { background: #3f8a4e; border-color: #3f8a4e; color: #fff; }
+.marke.da { border-color: transparent; background: #3f8a4e; color: #fff; }
+.buchung.spaet { box-shadow: inset 0 0 0 2px #e3a43c; }
+.marke.spaet { border-color: transparent; background: #f6dfb5; color: #6b4a10; }
+
+/* Ankünfte */
+.ankunft { position: relative; height: 180px; border-top: 1px solid var(--linie-stark); }
+.ankunft .bereich-name { position: absolute; left: 0; top: 0; }
+.saeule { position: absolute; bottom: 18px; background: var(--rosa); display: flex; justify-content: center; }
+.saeule span { position: absolute; top: -18px; font-size: 12px; font-weight: 600; }
+.saeule.viel { background: #c58ea3; }
+.saeule .iglu-teil { position: absolute; top: 0; left: 0; right: 0; background: var(--iglu); }
+.ankunft .fuss { position: absolute; bottom: 2px; left: 0; right: 0; height: 14px; }
+
+.leer { padding: 40px 20px; text-align: center; color: var(--grau); font: 19px var(--serif); }
+.optionen { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 10px 0 0; font-size: 14px; color: var(--grau); }
+.optionen label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.legende { display: flex; gap: 14px; flex-wrap: wrap; }
+.legende span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+.legende .l-innen::before { background: var(--rosa); }
+.legende .l-iglu::before { background: var(--iglu); }
+.legende .l-notiz::before { background: var(--notiz); }
+
+/* Liste fürs Handy */
+.liste { display: none; }
+.zeitgruppe { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--linie); }
+.zeitgruppe > .uhrzeit { font: 400 22px/1.2 var(--serif); }
+.zeitgruppe > .uhrzeit small { display: block; font: 12px var(--sans); color: var(--grau); }
+.zeitgruppe .karten { display: flex; flex-direction: column; gap: 8px; }
+.zeitgruppe .buchung { position: static; width: 100%; }
+.zeitgruppe .buchung::before { display: none; }
+.zeitgruppe .notiz { -webkit-line-clamp: unset; }
+
+@media (max-width: 820px) {
+  .seite { padding: 14px 12px 50px; }
+  .strahl-rahmen { display: none; }
+  .liste { display: block; }
+  .kopf { padding: 10px 12px; }
+  .zahlen { grid-template-columns: 1fr 1fr; }
+  .zahl .wert { font-size: 25px; }
+}
+
+dialog { border: 1px solid var(--tinte); background: var(--papier); color: var(--tinte); padding: 22px; width: min(460px, calc(100vw - 24px)); }
+dialog::backdrop { background: rgba(17, 17, 17, .45); }
+dialog h2 { font: 400 26px/1.2 var(--serif); margin: 0 0 4px; }
+dialog .unter { color: var(--grau); margin: 0 0 14px; }
+dialog dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; margin: 0 0 16px; }
+dialog dt { color: var(--grau); font-size: 14px; }
+dialog dd { margin: 0; overflow-wrap: anywhere; }
+dialog .notiz-gross { background: var(--notiz); padding: 8px 10px; margin: 0 0 16px; white-space: pre-wrap; }
+.dialog-knoepfe { display: flex; gap: 10px; flex-wrap: wrap; }
+.werkzeuge { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; }
+.hinweise { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
+.sperrzeile { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border: 1px dashed var(--linie-stark); background: repeating-linear-gradient(135deg, transparent 0 8px, rgba(17,17,17,.04) 8px 16px); font-size: 14px; }
+.sperrzeile b { font-weight: 600; }
+.sperrzeile.iglu { background-color: var(--iglu-hell); }
+.knopf.klein { min-height: 34px; padding: 0 12px; font-size: 14px; }
+.leer-hinzu { margin-top: 12px; }
+dialog form .feld input, dialog form .feld select, dialog form .feld textarea { font: 16px var(--sans); padding: 9px 10px; border: 1px solid var(--linie-stark); background: #fff; color: var(--tinte); border-radius: 0; width: 100%; }
+dialog form .feld textarea { min-height: 70px; resize: vertical; }
+.zweispaltig { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.umschalter { display: flex; margin: 0 0 14px; border: 1px solid var(--tinte); }
+.umschalter label { flex: 1; text-align: center; padding: 9px 6px; cursor: pointer; font-size: 15px; }
+.umschalter input { position: absolute; opacity: 0; pointer-events: none; }
+.umschalter label:has(input:checked) { background: var(--tinte); color: var(--papier); }
+.umschalter label:has(input:focus-visible) { outline: 2px solid var(--tinte); outline-offset: 2px; }
+.haken { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 15px; cursor: pointer; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--tinte); color: var(--papier); padding: 12px 18px; max-width: min(560px, calc(100vw - 24px)); z-index: 100; font-size: 15px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+dialog { max-height: calc(100vh - 24px); overflow-y: auto; }
+.stand { font-size: 13px; color: var(--grau); margin: 8px 0 0; }
+.lade { color: var(--grau); padding: 30px 0; text-align: center; }
+</style>
+</head>
+<body>
+<header class="kopf">
+  <h1>Reservierungen</h1>
+  <div class="rechts">
+    <span id="stand-oben"></span>
+    <button type="button" class="link-knopf" id="abmelden" hidden>Abmelden</button>
+  </div>
+</header>
+
+<form class="anmelden" id="anmelden" hidden>
+  <h2>Anmelden</h2>
+  <label class="feld" id="feld-pin"><span>Team-PIN</span><input id="pin" type="password" inputmode="numeric" autocomplete="current-password"></label>
+  <label class="feld" id="feld-pin-iglu" hidden><span>PIN für das Iglu (falls anders)</span><input id="pin-iglu" type="password" inputmode="numeric" autocomplete="off"></label>
+  <p class="fehler" id="login-fehler" role="alert" hidden></p>
+  <button class="knopf breit" type="submit" id="login-knopf">Anmelden</button>
+  <p class="hinweis" style="margin-top:14px">Gleiche PIN wie auf den Teamseiten. Sind die PINs von Iglu und Tischreservierung verschieden, fragt die Seite nach der zweiten.</p>
+</form>
+
+<main class="seite" id="seite" hidden>
+  <div class="tagwahl">
+    <button type="button" class="pfeil" id="tag-zurueck" aria-label="Voriger Tag">‹</button>
+    <button type="button" class="pfeil" id="tag-vor" aria-label="Nächster Tag">›</button>
+    <h2 class="tagname" id="tagname" aria-live="polite"></h2>
+    <button type="button" class="knopf leise" id="heute" style="min-height:40px;padding:0 14px">Heute</button>
+    <input type="date" id="datum" aria-label="Datum wählen">
+  </div>
+  <div class="werkzeuge">
+    <button type="button" class="knopf" id="neu">+ Neue Reservierung</button>
+    <button type="button" class="knopf leise" id="sperren">Tag sperren / anpassen</button>
+  </div>
+  <div class="leiste" id="leiste" aria-label="Nächste Tage"></div>
+  <div class="zahlen" id="zahlen"></div>
+  <div class="hinweise" id="hinweise"></div>
+  <div class="strahl-rahmen" id="strahl-mittag-rahmen" hidden style="margin-bottom:14px"><div class="strahl" id="strahl-mittag"></div></div>
+  <div class="strahl-rahmen" id="strahl-rahmen"><div class="strahl" id="strahl"></div></div>
+  <div class="liste" id="liste"></div>
+  <div class="optionen">
+    <div class="legende"><span class="l-innen">Innen</span><span class="l-iglu">Iglu</span><span class="l-notiz">Anmerkung</span></div>
+    <label><input type="checkbox" id="storno-zeigen"> Stornierte zeigen</label>
+  </div>
+  <p class="stand" id="stand"></p>
+</main>
+
+<dialog id="detail">
+  <h2 id="d-name"></h2>
+  <p class="unter" id="d-termin"></p>
+  <div class="notiz-gross" id="d-notiz" hidden></div>
+  <dl id="d-felder"></dl>
+  <div class="dialog-knoepfe">
+    <button class="knopf" type="button" id="d-da" hidden>Ist da</button>
+    <button class="knopf" type="button" id="d-aendern">Ändern</button>
+    <button class="knopf leise" type="button" id="d-loeschen">Löschen</button>
+    <button class="knopf leise" type="button" id="d-zu">Schließen</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-res">
+  <form id="form-res" novalidate>
+    <h2 id="res-titel">Neue Reservierung</h2>
+    <div class="umschalter" id="res-bereich" role="radiogroup" aria-label="Bereich">
+      <label><input type="radio" name="bereich" value="tisch" checked> Innen</label>
+      <label><input type="radio" name="bereich" value="iglu"> Iglu</label>
+    </div>
+    <div class="zweispaltig">
+      <label class="feld"><span>Datum</span><input type="date" name="datum" required></label>
+      <label class="feld"><span>Ankunft</span><input type="time" name="von" step="300" required></label>
+    </div>
+    <p class="hinweis" id="res-zeit-hinweis" style="margin:-8px 0 12px"></p>
+    <div class="zweispaltig">
+      <label class="feld"><span>Personen</span><input type="number" name="personen" min="1" max="200" inputmode="numeric" required></label>
+      <label class="feld" id="res-feld-iglu" hidden><span>Iglu</span><select name="iglu"></select></label>
+    </div>
+    <label class="feld"><span>Name</span><input name="name" required maxlength="80" autocomplete="off"></label>
+    <div class="zweispaltig">
+      <label class="feld"><span>Telefon</span><input name="telefon" type="tel" maxlength="25" autocomplete="off"></label>
+      <label class="feld"><span>E-Mail</span><input name="email" type="email" maxlength="120" autocomplete="off"></label>
+    </div>
+    <label class="feld"><span>Anmerkung</span><textarea name="anmerkung" maxlength="500"></textarea></label>
+    <label class="haken" id="res-info" hidden><input type="checkbox" name="benachrichtigen"> <span id="res-info-text">Gast per E-Mail informieren</span></label>
+    <p class="fehler" id="res-fehler" role="alert" hidden></p>
+    <div class="dialog-knoepfe">
+      <button class="knopf" type="submit" id="res-speichern">Speichern</button>
+      <button class="knopf leise" type="button" data-schliessen>Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-loeschen">
+  <h2>Reservierung löschen?</h2>
+  <p class="unter" id="loeschen-text"></p>
+  <label class="haken" id="loeschen-info"><input type="checkbox" id="loeschen-mail"> <span>Gast per E-Mail über die Absage informieren</span></label>
+  <p class="fehler" id="loeschen-fehler" role="alert" hidden></p>
+  <div class="dialog-knoepfe">
+    <button class="knopf" type="button" id="loeschen-ok">Löschen</button>
+    <button class="knopf leise" type="button" data-schliessen>Abbrechen</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-sperre">
+  <form id="form-sperre" novalidate>
+    <h2>Tag sperren / anpassen</h2>
+    <div class="umschalter" id="sperre-bereich" role="radiogroup" aria-label="Bereich">
+      <label><input type="radio" name="bereich" value="tisch" checked> Innen</label>
+      <label><input type="radio" name="bereich" value="iglu"> Iglu</label>
+    </div>
+    <p class="hinweis" style="margin:-4px 0 12px">Gilt nur für Online-Buchungen. Hier in der Übersicht könnt ihr immer eintragen.</p>
+    <label class="feld"><span>Datum</span><input type="date" name="datum" required></label>
+    <div id="sperre-innen">
+      <label class="haken"><input type="checkbox" name="gesperrt"> <span>Ganzen Tag sperren</span></label>
+      <div class="zweispaltig" id="sperre-innen-details">
+        <label class="feld"><span>Plätze an diesem Abend</span><input type="number" name="plaetze" min="0" inputmode="numeric" placeholder="normal"></label>
+        <label class="feld"><span>Letzte Ankunft</span><input type="time" name="letzte" step="300"></label>
+      </div>
+    </div>
+    <div id="sperre-iglu" hidden>
+      <label class="feld" id="sperre-feld-iglu"><span>Welches Iglu</span><select name="iglu"></select></label>
+      <label class="haken"><input type="checkbox" name="ganzerTag" checked> <span>Ganzen Abend sperren</span></label>
+      <div class="zweispaltig" id="sperre-iglu-zeit" hidden>
+        <label class="feld"><span>Von</span><input type="time" name="von" step="300"></label>
+        <label class="feld"><span>Bis</span><input type="time" name="bis" step="300"></label>
+      </div>
+    </div>
+    <label class="feld"><span>Grund (nur für euch)</span><input name="grund" maxlength="120" placeholder="z. B. Weihnachtsfeier Firma X"></label>
+    <p class="fehler" id="sperre-fehler" role="alert" hidden></p>
+    <div class="dialog-knoepfe">
+      <button class="knopf" type="submit" id="sperre-speichern">Speichern</button>
+      <button class="knopf leise" type="button" data-schliessen>Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-frage">
+  <h2 id="frage-titel">Mehr als 60 Plätze</h2>
+  <p id="frage-text" style="margin:0 0 18px"></p>
+  <div class="dialog-knoepfe">
+    <button class="knopf" type="button" id="frage-ja">Ja, trotzdem eintragen</button>
+    <button class="knopf leise" type="button" id="frage-nein">Abbrechen</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+/* ===== EINSTELLUNGEN =====
+   Adressen der beiden Web-Apps (enden auf /exec) und der beiden Teamseiten. */
+window.UEBERSICHT = {
+  tischApi: 'https://script.google.com/macros/s/AKfycbwyvh4f4cxjiOzW-TeVhQnsNsWwJu1HVblAo7mTfcxJJniVOvRBpEsuZiWtmoE8FkNHrg/exec',
+  igluApi: 'https://script.google.com/macros/s/AKfycbwLN0J2xGm38SIRSpG6go5uSfAZ7HRWvkXdjFxDdcFbx_BbxTDif49tKMUvEmo67I8/exec',
+  plaetzeStandard: 60,
+  // Wann das Team in der Übersicht eintragen darf (Kunden auf der Webseite haben ihre eigenen Zeiten)
+  teamAbend: ['17:00', '22:00'],
+  teamMittag: ['11:30', '13:00'],
+  teamMittagTag: 3,          // 0 = Sonntag … 3 = Mittwoch
+  abendAb: '15:00',          // wer vorher kommt, ist Mittag und zählt nicht zu den Plätzen am Abend
+};
+</script>
+<script>
+(function () {
+  const C = window.UEBERSICHT;
+  const WT = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  const WT_KURZ = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const IGLU_FARBEN = { rot: '#e3a3a0', blau: '#9fbfcf', gruen: '#a9c9a0', grün: '#a9c9a0', gelb: '#ecd590', lila: '#c3aed6', orange: '#ebbd8e', weiss: '#e6e6e6', weiß: '#e6e6e6' };
+  const PX_PRO_STUNDE = 300;
+  const KARTE_BREITE = 250, KARTE_HOEHE_MIN = 56;
+  const $ = function (id) { return document.getElementById(id); };
+
+  const quellen = {
+    tisch: { url: C.tischApi, token: lesen('uebersicht_tisch'), daten: null, alt: null },
+    iglu: { url: C.igluApi, token: lesen('uebersicht_iglu'), daten: null, alt: null },
+  };
+  const zustand = { datum: null, heute: null, laedt: false };
+
+  function lesen(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function schreiben(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* egal */ } }
+  function aktiv(q) { return /^https:/.test(q.url || '') || !!window.UEBERSICHT_DEMO; }
+
+  async function api(q, koerper) {
+    let a;
+    if (window.UEBERSICHT_DEMO) {
+      a = await window.UEBERSICHT_DEMO(q === quellen.iglu ? 'iglu' : 'tisch', koerper);
+    } else {
+      try {
+        const r = await fetch(q.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(koerper), redirect: 'follow' });
+        a = await r.json();
+      } catch (e) {
+        const f = new Error('Keine Verbindung. Bitte Internet prüfen.');
+        f.code = 'netz';
+        throw f;
+      }
+    }
+    if (!a.ok) { const f = new Error(a.fehler); f.code = a.code; throw f; }
+    return a;
+  }
+
+  function h(tag, attr) {
+    const el = document.createElement(tag);
+    Object.entries(attr || {}).forEach(function (e) {
+      const k = e[0], v = e[1];
+      if (v === false || v === null || v === undefined) return;
+      if (k === 'text') el.textContent = v;
+      else if (k === 'class') el.className = v;
+      else if (k === 'style') el.style.cssText = v;
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    });
+    Array.prototype.slice.call(arguments, 2).flat().forEach(function (k) { if (k !== null && k !== undefined && k !== false) el.append(k); });
+    return el;
+  }
+
+  function utc(d) { const p = d.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); }
+  function plusTage(d, n) { return new Date(utc(d) + n * 864e5).toISOString().slice(0, 10); }
+  function wt(d) { return new Date(utc(d)).getUTCDay(); }
+  function datumLang(d) { const x = new Date(utc(d)); return WT[x.getUTCDay()] + ', ' + x.getUTCDate() + '. ' + MON[x.getUTCMonth()] + ' ' + x.getUTCFullYear(); }
+  function min(z) { const p = String(z).split(':'); return Number(p[0]) * 60 + Number(p[1]); }
+  function uhr(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+  function heuteBerlin() { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()); }
+  function jetztMin() { const t = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()); return min(t); }
+  function istMittag(r) { return min(r.von) < min(C.abendAb); }
+  function abendInnen(liste) { return liste.filter(function (r) { return r.quelle_sys === 'tisch' && !istMittag(r); }); }
+  function summe(liste) { return liste.reduce(function (n, r) { return n + Number(r.personen); }, 0); }
+  function zeitErlaubt(sys, datum, von) {
+    const m = min(von);
+    const im = function (z) { return m >= min(z[0]) && m <= min(z[1]); };
+    if (im(C.teamAbend)) return true;
+    return sys === 'tisch' && wt(datum) === C.teamMittagTag && im(C.teamMittag);
+  }
+  function zeitHinweis(sys, datum) {
+    const abend = C.teamAbend[0] + '–' + C.teamAbend[1] + ' Uhr';
+    if (sys === 'tisch' && datum && wt(datum) === C.teamMittagTag) return 'Mittwochs: ' + C.teamMittag[0] + '–' + C.teamMittag[1] + ' Uhr (Mittag, zählt nicht zu den Plätzen am Abend) oder ' + abend;
+    return 'Ankunft ' + abend + (sys === 'tisch' ? ', mittwochs auch mittags ' + C.teamMittag[0] + '–' + C.teamMittag[1] + ' Uhr' : '');
+  }
+  function pers(n) { return n + (Number(n) === 1 ? ' Person' : ' Personen'); }
+  function telLink(t) { return 'tel:' + String(t).replace(/[^+\d]/g, ''); }
+  function igluLabel(n) { return /^iglu/i.test(String(n || '')) ? String(n) : 'Iglu ' + n; }
+  function igluFarbe(name, alle) {
+    const k = String(name || '').trim().toLowerCase();
+    if (IGLU_FARBEN[k]) return IGLU_FARBEN[k];
+    const reihe = ['#9fbfcf', '#a9c9a0', '#c3aed6', '#ebbd8e'];
+    return reihe[Math.max(0, (alle || []).indexOf(name)) % reihe.length];
+  }
+
+  /* ---------- Anmelden ---------- */
+
+  function brauchtLogin() {
+    return Object.values(quellen).some(function (q) { return aktiv(q) && !q.token; });
+  }
+
+  function ansicht() {
+    const login = brauchtLogin();
+    $('anmelden').hidden = !login;
+    $('seite').hidden = login;
+    $('abmelden').hidden = login;
+    if (login) {
+      const nurIglu = aktiv(quellen.iglu) && !quellen.iglu.token && (quellen.tisch.token || !aktiv(quellen.tisch));
+      $('feld-pin').hidden = nurIglu;
+      if (nurIglu) $('feld-pin-iglu').hidden = false;
+      (nurIglu ? $('pin-iglu') : $('pin')).focus();
+    }
+  }
+
+  async function anmelden(ev) {
+    ev.preventDefault();
+    const pin = $('pin').value.trim();
+    const pinIglu = $('pin-iglu').value.trim() || pin;
+    const knopf = $('login-knopf');
+    knopf.disabled = true;
+    $('login-fehler').hidden = true;
+    const fehler = [];
+    for (const [name, q] of Object.entries(quellen)) {
+      if (!aktiv(q) || q.token) continue;
+      const p = name === 'iglu' ? pinIglu : pin;
+      if (!p) continue;
+      try {
+        q.token = (await api(q, { aktion: 'login', pin: p })).token;
+        schreiben('uebersicht_' + name, q.token);
+      } catch (e) {
+        fehler.push((name === 'iglu' ? 'Iglu: ' : 'Tische: ') + e.message);
+      }
+    }
+    knopf.disabled = false;
+    if (aktiv(quellen.iglu) && !quellen.iglu.token && quellen.tisch.token) {
+      $('feld-pin-iglu').hidden = false;
+    }
+    if (fehler.length && brauchtLogin()) {
+      $('login-fehler').textContent = quellen.tisch.token && !quellen.iglu.token
+        ? 'Die Tischreservierung ist angemeldet. Für das Iglu bitte dessen PIN eingeben.'
+        : fehler.join(' ');
+      $('login-fehler').hidden = false;
+    }
+    ansicht();
+    if (!brauchtLogin()) { $('pin').value = ''; $('pin-iglu').value = ''; laden(); }
+  }
+
+  function abmelden() {
+    Object.entries(quellen).forEach(function (e) { e[1].token = null; e[1].daten = null; e[1].alt = null; schreiben('uebersicht_' + e[0], null); });
+    $('feld-pin-iglu').hidden = true;
+    ansicht();
+  }
+
+  /* ---------- Laden ---------- */
+
+  async function holen(name, vergangen) {
+    const q = quellen[name];
+    if (!aktiv(q) || !q.token) return;
+    try {
+      const d = await api(q, { aktion: 'team_liste', token: q.token, vergangen: !!vergangen });
+      if (vergangen) q.alt = d; else q.daten = d;
+    } catch (e) {
+      if (e.code === 'login') { q.token = null; schreiben('uebersicht_' + name, null); }
+      throw e;
+    }
+  }
+
+  async function laden(still) {
+    if (zustand.laedt) return;
+    zustand.laedt = true;
+    if (!still && !quellen.tisch.daten && !quellen.iglu.daten) $('strahl').replaceChildren(h('div', { class: 'lade', text: 'Reservierungen werden geladen …' }));
+    const fehler = [];
+    await Promise.all(['tisch', 'iglu'].map(function (n) {
+      return holen(n, false).catch(function (e) { fehler.push((n === 'iglu' ? 'Iglu: ' : 'Tische: ') + e.message); });
+    }));
+    if (zustand.datum && zustand.datum < (zustand.heute || heuteBerlin())) {
+      await Promise.all(['tisch', 'iglu'].map(function (n) { return holen(n, true).catch(function () { /* egal */ }); }));
+    }
+    zustand.laedt = false;
+    if (brauchtLogin()) { ansicht(); return; }
+    zustand.heute = (quellen.tisch.daten || quellen.iglu.daten || {}).heute || heuteBerlin();
+    if (!zustand.datum) zustand.datum = zustand.heute;
+    const zeit = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }).format(new Date());
+    $('stand').textContent = (fehler.length ? fehler.join(' · ') + ' · ' : '') + 'Stand ' + zeit + ' Uhr, aktualisiert sich jede Minute.';
+    $('stand-oben').textContent = 'Stand ' + zeit;
+    zeichnen();
+  }
+
+  /* ---------- Daten aufbereiten ---------- */
+
+  function alleBuchungen() {
+    const liste = [];
+    ['tisch', 'iglu'].forEach(function (n) {
+      const q = quellen[n];
+      [q.daten, q.alt].forEach(function (d) {
+        if (!d) return;
+        d.reservierungen.forEach(function (r) {
+          if (liste.some(function (x) { return x.quelle_sys === n && x.id === r.id; })) return;
+          liste.push(Object.assign({ quelle_sys: n }, r));
+        });
+      });
+    });
+    return liste;
+  }
+
+  function igluNamen() {
+    const d = quellen.iglu.daten || quellen.iglu.alt;
+    return d && d.iglus && d.iglus.length ? d.iglus : (aktiv(quellen.iglu) ? ['Iglu'] : []);
+  }
+
+  function tagInfo(datum) {
+    const d = quellen.tisch.daten || quellen.tisch.alt;
+    const t = d && d.tage && d.tage[datum];
+    return { plaetze: t ? t.plaetze : (d && d.plaetze) || C.plaetzeStandard };
+  }
+
+  function ausnahmenAm(datum) {
+    const d = quellen.tisch.daten || {};
+    return (d.ausnahmen || []).filter(function (a) { return a.datum === datum; });
+  }
+
+  function sperrenAm(datum) {
+    const d = quellen.iglu.daten || {};
+    return (d.sperren || []).filter(function (a) { return a.datum === datum; });
+  }
+
+  function buchungenAm(datum, mitStorno) {
+    return alleBuchungen().filter(function (r) {
+      return r.datum === datum && (mitStorno || r.status === 'aktiv');
+    }).sort(function (a, b) { return min(a.von) - min(b.von) || (a.quelle_sys < b.quelle_sys ? 1 : -1); });
+  }
+
+  /* ---------- Zeichnen ---------- */
+
+  function zeichnen() {
+    const datum = zustand.datum;
+    const heute = zustand.heute;
+    const name = datum === heute ? 'Heute' : datum === plusTage(heute, 1) ? 'Morgen' : datum === plusTage(heute, -1) ? 'Gestern' : '';
+    $('tagname').replaceChildren(name ? h('small', { text: name }) : '', datumLang(datum));
+    $('datum').value = datum;
+    leisteZeichnen();
+    const mitStorno = $('storno-zeigen').checked;
+    const alle = buchungenAm(datum, mitStorno);
+    zahlenZeichnen(datum, buchungenAm(datum, false));
+    hinweiseZeichnen(datum);
+    const mittagListe = alle.filter(istMittag);
+    $('strahl-mittag-rahmen').hidden = !mittagListe.length;
+    if (mittagListe.length) strahlZeichnen(datum, mittagListe, $('strahl-mittag'), 'Mittag');
+    strahlZeichnen(datum, alle.filter(function (r) { return !istMittag(r); }), $('strahl'), mittagListe.length ? 'Abend' : '');
+    listeZeichnen(datum, alle);
+  }
+
+  function leisteZeichnen() {
+    const leiste = $('leiste');
+    const start = zustand.heute;
+    const knoepfe = [];
+    for (let i = 0; i < 21; i++) {
+      const d = plusTage(start, i);
+      const b = buchungenAm(d, false);
+      const innen = summe(abendInnen(b));
+      const mittag = summe(b.filter(function (r) { return r.quelle_sys === 'tisch' && istMittag(r); }));
+      const igluBelegt = {};
+      b.forEach(function (r) { if (r.quelle_sys === 'iglu') igluBelegt[r.iglu || 'Iglu'] = true; });
+      const igluAnzahl = Object.keys(igluBelegt).length;
+      const iglu = igluAnzahl > 0;
+      const igluGesamt = igluNamen().length;
+      const plaetze = tagInfo(d).plaetze;
+      const gesperrt = ausnahmenAm(d).some(function (a) { return a.plaetze === '0'; });
+      const x = new Date(utc(d));
+      knoepfe.push(h('button', {
+        type: 'button', 'aria-pressed': d === zustand.datum ? 'true' : 'false', class: gesperrt ? 'zu' : '',
+        title: datumLang(d) + ': ' + innen + ' Gäste innen am Abend' + (mittag ? ', ' + mittag + ' mittags' : '') + (igluGesamt ? ', ' + igluAnzahl + ' von ' + igluGesamt + ' Iglus gebucht' : '') + (gesperrt ? ', innen online gesperrt' : ''),
+        onclick: function () { tagSetzen(d); },
+      },
+      h('span', { text: WT_KURZ[x.getUTCDay()] + ' ' + x.getUTCDate() + '.' }),
+      h('b', { text: innen ? String(innen) : '–' }),
+      h('span', { class: 'menge' + (iglu ? '' : ' ohne') },
+        igluGesamt ? [h('span', { class: 'punkt' + (iglu ? '' : ' aus') }), igluAnzahl + '/' + igluGesamt] : '',
+        gesperrt ? (igluGesamt ? ' · zu' : 'zu') : ''),
+      h('span', { class: 'fuell' }, h('span', { style: 'width:' + Math.min(100, plaetze ? innen / plaetze * 100 : 0) + '%' }))));
+    }
+    leiste.replaceChildren.apply(leiste, knoepfe);
+    const aktivKnopf = leiste.querySelector('[aria-pressed=true]');
+    if (aktivKnopf) aktivKnopf.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  function zahlenZeichnen(datum, aktive) {
+    const innen = abendInnen(aktive);
+    const mittag = aktive.filter(function (r) { return r.quelle_sys === 'tisch' && istMittag(r); });
+    const iglu = aktive.filter(function (r) { return r.quelle_sys === 'iglu'; });
+    const gaeste = summe(innen);
+    const plaetze = tagInfo(datum).plaetze;
+    const notizen = aktive.filter(function (r) { return String(r.anmerkung || '').trim(); }).length;
+    const ausn = ausnahmenAm(datum);
+    const kacheln = [];
+    if (aktiv(quellen.tisch)) {
+      const ueber = gaeste > plaetze;
+      kacheln.push(h('div', { class: 'zahl' },
+        h('div', { class: 'titel', text: mittag.length ? 'Innen am Abend' : 'Innen' }),
+        h('div', { class: 'wert' }, String(gaeste), h('small', { text: ' von ' + plaetze + ' Plätzen' })),
+        h('div', { class: 'balken' + (ueber ? ' ueber' : '') }, h('span', { style: 'width:' + Math.min(100, plaetze ? gaeste / plaetze * 100 : 100) + '%' })),
+        h('div', { class: 'klein', text: innen.length + (innen.length === 1 ? ' Reservierung' : ' Reservierungen') +
+          (mittag.length ? ' · mittags ' + summe(mittag) + ' Gäste extra' : '') + (ausn.length ? ' · ' + ausn.map(ausnahmeText).join(', ') : '') })));
+    }
+    if (aktiv(quellen.iglu)) {
+      const namen = igluNamen();
+      const belegt = namen.filter(function (n) { return iglu.some(function (r) { return r.iglu === n; }); });
+      kacheln.push(h('div', { class: 'zahl iglu' },
+        h('div', { class: 'titel', text: namen.length > 1 ? 'Iglus' : 'Iglu' }),
+        h('div', { class: 'wert' }, namen.length > 1 ? belegt.length + ' / ' + namen.length : (belegt.length ? 'gebucht' : 'frei'),
+          h('small', { text: namen.length > 1 ? ' gebucht' : '' })),
+        h('div', { class: 'klein', text: iglu.length ? iglu.map(function (r) { return r.von + ' ' + r.name + ' (' + r.personen + ')'; }).join(' · ') : 'Keine Buchung' })));
+    }
+    const zeigeDa = datum <= zustand.heute && aktive.some(anmeldbar);
+    const schonDa = aktive.filter(function (r) { return istDa(r); });
+    kacheln.push(h('div', { class: 'zahl' },
+      h('div', { class: 'titel', text: 'Gäste gesamt' }),
+      h('div', { class: 'wert', text: String(summe(aktive)) }),
+      h('div', { class: 'klein', text: (zeigeDa ? 'Schon da: ' + summe(schonDa) + ' von ' + summe(aktive) + ' Gästen (' + schonDa.length + ' von ' + aktive.length + ' Reservierungen) · ' : '') +
+        'Größte Gruppe: ' + (aktive.length ? Math.max.apply(null, aktive.map(function (r) { return Number(r.personen); })) : 0) })));
+    kacheln.push(h('div', { class: 'zahl' },
+      h('div', { class: 'titel', text: 'Anmerkungen' }),
+      h('div', { class: 'wert', text: String(notizen) }),
+      h('div', { class: 'klein', text: notizen ? 'Gelb markiert im Zeitstrahl' : 'Keine' })));
+    $('zahlen').replaceChildren.apply($('zahlen'), kacheln);
+  }
+
+  function hinweiseZeichnen(datum) {
+    const zeilen = [];
+    ausnahmenAm(datum).forEach(function (a) {
+      zeilen.push(h('div', { class: 'sperrzeile' },
+        h('span', {}, h('b', { text: 'Innen: ' }), ausnahmeText(a) + (a.grund ? ' – ' + a.grund : '')),
+        h('button', { type: 'button', class: 'knopf klein leise', text: 'Aufheben', onclick: function (ev) { aufheben('tisch', a.id, ev.currentTarget); } })));
+    });
+    sperrenAm(datum).forEach(function (a) {
+      const wer = igluNamen().length > 1 ? (a.iglu ? '1 von ' + igluNamen().length + ' Iglus' : 'Alle Iglus') : 'Iglu';
+      const wann = a.von ? a.von + '–' + a.bis + ' Uhr gesperrt' : 'ganzen Abend gesperrt';
+      zeilen.push(h('div', { class: 'sperrzeile iglu' },
+        h('span', {}, h('b', { text: wer + ': ' }), wann + (a.grund ? ' – ' + a.grund : '')),
+        h('button', { type: 'button', class: 'knopf klein leise', text: 'Aufheben', onclick: function (ev) { aufheben('iglu', a.id, ev.currentTarget); } })));
+    });
+    $('hinweise').replaceChildren.apply($('hinweise'), zeilen);
+  }
+
+  function ausnahmeText(a) {
+    if (a.plaetze === '0') return 'online gesperrt';
+    const t = [];
+    if (a.plaetze !== '') t.push('nur ' + a.plaetze + ' Plätze online');
+    if (a.letzte) t.push('letzte Ankunft ' + a.letzte);
+    return t.join(', ');
+  }
+
+  function karte(r, imStrahl) {
+    const iglu = r.quelle_sys === 'iglu';
+    const marken = [];
+    if (r.status === 'storniert') marken.push(h('span', { class: 'marke', text: 'storniert' }));
+    if (r.quelle === 'Team') marken.push(h('span', { class: 'marke', text: 'vom Team' }));
+    if (r.quelle === 'Odoo') marken.push(h('span', { class: 'marke', text: 'aus Odoo' }));
+    const kannDa = anmeldbar(r);
+    const da = kannDa ? istDa(r) : '';
+    const spaet = kannDa && !da && r.datum === zustand.heute && jetztMin() > min(r.von) + 15;
+    if (da) marken.unshift(h('span', { class: 'marke da', text: 'da seit ' + da }));
+    else if (spaet) marken.unshift(h('span', { class: 'marke spaet', text: 'noch nicht da' }));
+    const k = h('button', {
+      type: 'button',
+      class: 'buchung' + (iglu ? ' iglu' : '') + (r.status === 'storniert' ? ' storniert' : '') + (Number(r.personen) >= 10 ? ' gross' : '') +
+        (kannDa ? ' mit-haken' : '') + (da ? ' da' : '') + (spaet ? ' spaet' : ''),
+      'aria-label': r.von + ' Uhr, ' + r.name + ', ' + pers(r.personen) + (iglu ? ', Iglu' : '') + (r.anmerkung ? ', Anmerkung: ' + r.anmerkung : ''),
+      onclick: function () { detail(r); },
+    },
+    h('span', { class: 'pers' }, String(r.personen), h('small', { text: 'Pers.' })),
+    h('span', { class: 'text' },
+      h('span', { class: 'zeile1' }, imStrahl ? h('span', { class: 'uhr', text: r.von }) : '', h('span', { class: 'name', text: r.name })),
+      marken.length ? h('span', { class: 'marken' }, marken) : '',
+      String(r.anmerkung || '').trim() ? h('span', { class: 'notiz', text: r.anmerkung }) : ''),
+    kannDa ? h('span', {
+      class: 'haken', role: 'button', tabindex: '0', text: '✓',
+      title: da ? 'Doch nicht da' : 'Ist da',
+      'aria-label': da ? r.name + ' ist da, zurücknehmen' : r.name + ' als angekommen markieren',
+      onclick: function (ev) { ev.stopPropagation(); daUmschalten(r); },
+      onkeydown: function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); daUmschalten(r); } },
+    }) : '');
+    return k;
+  }
+
+  /* ---------- Angekommen ---------- */
+
+  function daListe() {
+    const q = quellen.tisch;
+    return Object.assign({}, (q.alt && q.alt.angekommen) || {}, (q.daten && q.daten.angekommen) || {});
+  }
+  function schluessel(r) { return r.quelle_sys + ':' + r.id; }
+  function istDa(r) { return daListe()[schluessel(r)] || ''; }
+  /** Anmelden geht für gebuchte Gäste von heute und den Tagen davor, solange die Tischreservierung läuft. */
+  function anmeldbar(r) {
+    return r.status === 'aktiv' && aktiv(quellen.tisch) && !!quellen.tisch.token && r.datum <= (zustand.heute || heuteBerlin());
+  }
+
+  async function daUmschalten(r) {
+    const q = quellen.tisch;
+    const k = schluessel(r);
+    const vorher = istDa(r);
+    const nachher = !vorher;
+    const ziel = r.datum < zustand.heute && q.alt ? q.alt : q.daten;
+    if (!ziel) return;
+    ziel.angekommen = ziel.angekommen || {};
+    // sofort anzeigen, dann speichern
+    if (nachher) ziel.angekommen[k] = uhr(jetztMin()); else { delete ziel.angekommen[k]; if (q.alt && q.alt.angekommen) delete q.alt.angekommen[k]; if (q.daten && q.daten.angekommen) delete q.daten.angekommen[k]; }
+    zeichnen();
+    if ($('detail').open && zustand.offen && schluessel(zustand.offen) === k) detail(zustand.offen);
+    try {
+      const a = await schreibApi('tisch', { aktion: 'team_da', datum: r.datum, schluessel: k, da: nachher });
+      if (nachher && a.zeit) ziel.angekommen[k] = a.zeit;
+      zeichnen();
+    } catch (e) {
+      if (vorher) ziel.angekommen[k] = vorher; else delete ziel.angekommen[k];
+      zeichnen();
+      toast('Konnte nicht gespeichert werden: ' + e.message, true);
+    }
+  }
+
+  function strahlZeichnen(datum, alle, s, ueberschrift) {
+    if (!alle.length) {
+      s.style.width = '';
+      s.replaceChildren(h('div', { class: 'leer' }, ueberschrift === 'Abend' ? 'Für den Abend gibt es noch keine Reservierungen.' : 'Für diesen Tag gibt es noch keine Reservierungen.', h('br'),
+        h('button', { type: 'button', class: 'knopf leise leer-hinzu', text: '+ Reservierung eintragen', onclick: function () { resDialog(null); } })));
+      return;
+    }
+    const starts = alle.map(function (r) { return min(r.von); });
+    const von = Math.floor((Math.min.apply(null, starts) - 30) / 30) * 30;
+    const bis = Math.max(von + (ueberschrift === 'Mittag' ? 3 : 4) * 60, Math.ceil((Math.max.apply(null, starts) + 60) / 60) * 60);
+    const breite = Math.max(s.parentElement.clientWidth || 900, (bis - von) / 60 * PX_PRO_STUNDE + KARTE_BREITE);
+    const x = function (m) { return 20 + (m - von) / (bis - von) * (breite - KARTE_BREITE - 30); };
+    s.style.width = breite + 'px';
+    const teile = [];
+
+    // Achse und Gitter
+    const achse = h('div', { class: 'achse' });
+    for (let m = von; m <= bis; m += 15) {
+      if (m % 60 === 0) {
+        achse.append(h('span', { class: 'stunde', style: 'left:' + x(m) + 'px', text: (m / 60) + ' Uhr' }));
+        teile.push(h('div', { class: 'gitter', style: 'left:' + x(m) + 'px' }));
+      } else {
+        achse.append(h('span', { class: 'viertel', style: 'left:' + x(m) + 'px' }));
+        if (m % 30 === 0) teile.push(h('div', { class: 'gitter halb', style: 'left:' + x(m) + 'px' }));
+      }
+    }
+    teile.unshift(achse);
+
+    // Bereiche: Iglu oben, Innen darunter
+    const bereiche = [];
+    if (aktiv(quellen.iglu) && ueberschrift !== 'Mittag') {
+      const namen = igluNamen();
+      bereiche.push({ titel: namen.length > 1 ? 'Iglus' : 'Iglu', klasse: 'iglu-bereich', liste: alle.filter(function (r) { return r.quelle_sys === 'iglu'; }) });
+    }
+    bereiche.push({ titel: ueberschrift ? 'Innen · ' + ueberschrift : 'Innen', klasse: '', liste: alle.filter(function (r) { return r.quelle_sys === 'tisch'; }) });
+    bereiche.forEach(function (b) {
+      const spuren = [];
+      const wrap = h('div', { class: 'spuren' });
+      const hoehen = [];
+      b.liste.forEach(function (r) {
+        const k = karte(r, true);
+        const links = x(min(r.von));
+        let spur = spuren.findIndex(function (ende) { return ende <= links; });
+        if (spur < 0) { spur = spuren.length; spuren.push(0); }
+        spuren[spur] = links + KARTE_BREITE + 8;
+        k.dataset.spur = spur;
+        k.style.left = links + 'px';
+        wrap.append(k);
+        hoehen.push([k, spur]);
+      });
+      const bereich = h('div', { class: 'bereich ' + b.klasse }, h('span', { class: 'bereich-name', text: b.titel, style: b.farbe ? 'box-shadow: inset 4px 0 0 ' + b.farbe : '' }), wrap);
+      if (!b.liste.length) wrap.append(h('div', { style: 'padding:2px 12px 10px;color:var(--grau);font-size:14px', text: b.klasse ? 'frei' : 'Keine Reservierungen' }));
+      bereich._spuren = { wrap: wrap, hoehen: hoehen, anzahl: spuren.length };
+      teile.push(bereich);
+    });
+
+    // Ankünfte je Viertelstunde: innen unten (rosa), Iglu oben drauf (blau), Zahl = alle Gäste
+    const aktiveGaeste = alle.filter(function (r) { return r.status === 'aktiv'; });
+    if (aktiveGaeste.length) {
+      const proViertel = {};
+      aktiveGaeste.forEach(function (r) {
+        const m = Math.floor(min(r.von) / 15) * 15;
+        const v = proViertel[m] || (proViertel[m] = { innen: 0, iglu: 0 });
+        v[r.quelle_sys === 'iglu' ? 'iglu' : 'innen'] += Number(r.personen);
+      });
+      const maxWert = Math.max.apply(null, Object.values(proViertel).map(function (v) { return v.innen + v.iglu; }));
+      const ank = h('div', { class: 'ankunft' }, h('span', { class: 'bereich-name', text: 'Ankünfte' }));
+      const w = Math.max(14, (x(15) - x(0)) - 6);
+      Object.keys(proViertel).forEach(function (m) {
+        const v = proViertel[m];
+        const summe = v.innen + v.iglu;
+        const hoehe = Math.max(5, summe / Math.max(maxWert, 1) * 125);
+        const hIglu = v.iglu ? Math.max(3, hoehe * v.iglu / summe) : 0;
+        ank.append(h('div', {
+          class: 'saeule' + (summe >= 20 ? ' viel' : ''),
+          title: uhr(Number(m)) + ' Uhr: ' + summe + ' Gäste' + (v.iglu ? ' (' + v.innen + ' innen, ' + v.iglu + ' Iglu)' : ''),
+          style: 'left:' + (x(Number(m)) - w / 2) + 'px;width:' + w + 'px;height:' + hoehe + 'px',
+        },
+        v.iglu ? h('i', { class: 'iglu-teil', style: 'height:' + hIglu + 'px' }) : '',
+        h('span', { text: String(summe) })));
+      });
+      teile.push(ank);
+    }
+
+    // jetzt-Linie
+    if (datum === zustand.heute) {
+      const j = jetztMin();
+      if (j >= von && j <= bis) teile.push(h('div', { class: 'jetzt', style: 'left:' + x(j) + 'px' }));
+    }
+    s.replaceChildren.apply(s, teile);
+
+    // Höhen der Spuren nach dem Einsetzen ausrechnen (Karten mit Anmerkung sind höher)
+    teile.forEach(function (t) {
+      if (!t._spuren) return;
+      const sp = t._spuren;
+      const spurHoehe = [];
+      sp.hoehen.forEach(function (e) { spurHoehe[e[1]] = Math.max(spurHoehe[e[1]] || KARTE_HOEHE_MIN, e[0].offsetHeight); });
+      const oben = [];
+      let summe = 6;
+      for (let i = 0; i < sp.anzahl; i++) { oben[i] = summe; summe += (spurHoehe[i] || KARTE_HOEHE_MIN) + 10; }
+      sp.hoehen.forEach(function (e) { e[0].style.top = oben[e[1]] + 'px'; });
+      if (sp.anzahl) sp.wrap.style.height = summe + 'px';
+    });
+  }
+
+  function listeZeichnen(datum, alle) {
+    const l = $('liste');
+    if (!alle.length) { l.replaceChildren(h('div', { class: 'leer', text: 'Für diesen Tag gibt es noch keine Reservierungen.' })); return; }
+    const gruppen = {};
+    alle.forEach(function (r) { (gruppen[r.von] = gruppen[r.von] || []).push(r); });
+    l.replaceChildren.apply(l, Object.keys(gruppen).sort().map(function (z) {
+      const g = gruppen[z];
+      const summe = g.filter(function (r) { return r.status === 'aktiv'; }).reduce(function (n, r) { return n + Number(r.personen); }, 0);
+      return h('div', { class: 'zeitgruppe' },
+        h('div', { class: 'uhrzeit' }, z, h('small', { text: summe + ' Gäste' })),
+        h('div', { class: 'karten' }, g.map(function (r) { return karte(r, false); })));
+    }));
+  }
+
+  function detail(r) {
+    const iglu = r.quelle_sys === 'iglu';
+    $('d-name').textContent = r.name;
+    $('d-termin').textContent = datumLang(r.datum) + ', ' + r.von + ' Uhr · ' + pers(r.personen) + (iglu ? ' · Iglu' : ' · Innen');
+    const notiz = String(r.anmerkung || '').trim();
+    $('d-notiz').hidden = !notiz;
+    $('d-notiz').textContent = notiz;
+    const felder = [];
+    const feld = function (k, v) { if (v) felder.push(h('dt', { text: k }), h('dd', {}, v)); };
+    feld('Telefon', r.telefon ? h('a', { href: telLink(r.telefon), text: r.telefon }) : null);
+    feld('E-Mail', r.email ? h('a', { href: 'mailto:' + r.email, text: r.email }) : null);
+    feld('Status', r.status === 'aktiv' ? 'gebucht' : r.status);
+    feld('Eingetragen', ({ Online: 'online vom Gast', Team: 'vom Team', Odoo: 'aus Odoo übernommen' })[r.quelle] || r.quelle);
+    feld('Erstellt', r.erstellt ? r.erstellt.slice(8, 10) + '.' + r.erstellt.slice(5, 7) + '. ' + r.erstellt.slice(11, 16) + ' Uhr' : '');
+    zustand.offen = r;
+    $('d-aendern').hidden = r.status !== 'aktiv';
+    const kannDa = anmeldbar(r);
+    const da = kannDa ? istDa(r) : '';
+    $('d-da').hidden = !kannDa;
+    $('d-da').textContent = da ? 'Doch nicht da' : 'Ist da';
+    $('d-da').classList.toggle('leise', !!da);
+    if (da) feld('Angekommen', da + ' Uhr');
+    $('d-felder').replaceChildren.apply($('d-felder'), felder);
+    if (!$('detail').open) $('detail').showModal();
+  }
+
+  /* ---------- Bedienung ---------- */
+
+  function tagSetzen(d) {
+    if (!d) return;
+    const vorher = zustand.datum;
+    zustand.datum = d;
+    zeichnen();
+    const brauchtAlt = d < zustand.heute && !(quellen.tisch.alt || quellen.iglu.alt);
+    if (brauchtAlt && vorher !== d) laden(true);
+  }
+
+  /* ---------- Ändern, Anlegen, Löschen ---------- */
+
+  let toastUhr;
+  function toast(text, lang) {
+    $('toast').textContent = text;
+    $('toast').hidden = false;
+    clearTimeout(toastUhr);
+    toastUhr = setTimeout(function () { $('toast').hidden = true; }, lang ? 9000 : 3500);
+  }
+
+  function fehler(id, text) { $(id).textContent = text || ''; $(id).hidden = !text; }
+
+  async function schreibApi(sys, koerper) {
+    const q = quellen[sys];
+    try {
+      return await api(q, Object.assign({ token: q.token }, koerper));
+    } catch (e) {
+      if (e.code === 'login') { q.token = null; schreiben('uebersicht_' + sys, null); ansicht(); }
+      throw e;
+    }
+  }
+
+  async function neuLaden() {
+    // Liste sofort frisch holen, auch wenn gerade automatisch geladen wird
+    zustand.laedt = false;
+    quellen.tisch.alt = null;
+    quellen.iglu.alt = null;
+    await laden(true);
+  }
+
+  function igluAuswahl(select, mitAlle, leerText) {
+    const namen = igluNamen();
+    select.replaceChildren.apply(select, [mitAlle ? h('option', { value: '', text: leerText }) : null]
+      .concat(namen.map(function (n) { return h('option', { value: n, text: igluLabel(n) }); })).filter(Boolean));
+  }
+
+  function bereichSetzen(form, sys) {
+    form.querySelectorAll('input[name=bereich]').forEach(function (i) { i.checked = i.value === sys; });
+  }
+
+  function gewaehlterBereich(form) {
+    const i = form.querySelector('input[name=bereich]:checked');
+    return i ? i.value : 'tisch';
+  }
+
+  function resFelderAnpassen() {
+    const f = $('form-res');
+    const iglu = gewaehlterBereich(f) === 'iglu';
+    const sys = zustand.bearbeite ? zustand.bearbeite.quelle_sys : gewaehlterBereich(f);
+    $('res-zeit-hinweis').textContent = zeitHinweis(sys, f.datum.value);
+    infoHaken();
+  }
+
+  function infoHaken() {
+    const f = $('form-res');
+    const r = zustand.bearbeite;
+    const hatMail = f.email.value.trim() !== '';
+    $('res-info').hidden = !hatMail;
+    $('res-info-text').textContent = r ? 'Gast per E-Mail über die Änderung informieren' : 'Gast eine Bestätigung per E-Mail schicken';
+    if (!hatMail) f.benachrichtigen.checked = false;
+  }
+
+  function resDialog(r) {
+    const f = $('form-res');
+    f.reset();
+    fehler('res-fehler');
+    zustand.bearbeite = r;
+    $('res-titel').textContent = r ? 'Reservierung ändern' : 'Neue Reservierung';
+    const igluDa = aktiv(quellen.iglu) && quellen.iglu.token;
+    $('res-bereich').hidden = !!r || !igluDa;
+    igluAuswahl(f.iglu, igluNamen().length > 1, 'Automatisch (freies Iglu)');
+    if (r) {
+      bereichSetzen(f, r.quelle_sys);
+      ['datum', 'von', 'personen', 'name', 'telefon', 'email', 'anmerkung'].forEach(function (k) { if (f[k]) f[k].value = r[k] || ''; });
+      if (r.quelle_sys === 'iglu') f.iglu.value = r.iglu || '';
+    } else {
+      bereichSetzen(f, 'tisch');
+      f.datum.value = zustand.datum;
+      f.von.value = '18:00';
+      f.personen.value = 2;
+    }
+    resFelderAnpassen();
+    $('dlg-res').showModal();
+    (r ? f.personen : f.von).focus();
+  }
+
+  async function resSpeichern(ev) {
+    ev.preventDefault();
+    const f = ev.target;
+    const r = zustand.bearbeite;
+    const sys = r ? r.quelle_sys : gewaehlterBereich(f);
+    if (!f.datum.value || !f.von.value) { fehler('res-fehler', 'Bitte Datum und Ankunft ausfüllen.'); return; }
+    if (!zeitErlaubt(sys, f.datum.value, f.von.value)) { fehler('res-fehler', 'Diese Uhrzeit geht nicht. ' + zeitHinweis(sys, f.datum.value) + '.'); f.von.focus(); return; }
+    if (!(Number(f.personen.value) >= 1)) { fehler('res-fehler', 'Bitte die Personenzahl eintragen.'); f.personen.focus(); return; }
+    if (f.name.value.trim().length < 2) { fehler('res-fehler', 'Bitte einen Namen eintragen.'); f.name.focus(); return; }
+    const daten = {
+      datum: f.datum.value, von: f.von.value, personen: Number(f.personen.value), name: f.name.value,
+      telefon: f.telefon.value, email: f.email.value, anmerkung: f.anmerkung.value,
+      benachrichtigen: f.benachrichtigen.checked && !$('res-info').hidden,
+    };
+    // Iglu wird automatisch vergeben; beim Ändern am selben Abend bleibt es beim bisherigen
+    if (sys === 'iglu') daten.iglu = r && r.datum === f.datum.value ? (r.iglu || '') : ''; else daten.tisch = r ? (r.tisch || '') : '';
+    let ueberBestaetigt = false;
+    if (sys === 'tisch' && !istMittag(daten)) {
+      const plaetze = tagInfo(daten.datum).plaetze;
+      const nachher = abendNachher(daten, r);
+      const vorher = r && r.datum === daten.datum && r.status === 'aktiv' && !istMittag(r) ? nachher - Number(daten.personen) + Number(r.personen) : nachher - Number(daten.personen);
+      if (nachher > plaetze && nachher > vorher) {
+        // Überbuchen geht nur am selben Tag
+        if (daten.datum !== (zustand.heute || heuteBerlin())) {
+          const frei = Math.max(0, plaetze - (nachher - Number(daten.personen)));
+          fehler('res-fehler', 'Am ' + datumLang(daten.datum) + ' sind abends nur noch ' + frei + ' von ' + plaetze + ' Plätzen frei. Überbuchen geht nur am selben Tag.');
+          return;
+        }
+        const ok = await bestaetigen('Mehr als ' + plaetze + ' Plätze',
+          'Mit dieser Reservierung sind heute abends ' + nachher + ' von ' + plaetze + ' Plätzen gebucht (' + (nachher - plaetze) + ' zu viel). Weil es heute ist, kannst du trotzdem eintragen. Bist du sicher?');
+        if (!ok) return;
+        ueberBestaetigt = true;
+      }
+    }
+    const knopf = $('res-speichern');
+    knopf.disabled = true;
+    fehler('res-fehler');
+    try {
+      const senden = function () {
+        return r
+          ? schreibApi(sys, Object.assign(daten, { aktion: 'team_aendern', id: r.id, stand: r.geaendert }))
+          : schreibApi(sys, Object.assign(daten, { aktion: 'team_anlegen' }));
+      };
+      let a;
+      try {
+        a = await senden();
+      } catch (e) {
+        // Am selben Tag darf das Team das Zeitfenster nach Rückfrage überbuchen
+        if (e.code !== 'fenster_bestaetigen') throw e;
+        const ok = await bestaetigen('Zeitfenster überbucht', e.message + ' Weil es heute ist, kannst du trotzdem eintragen. Bist du sicher?');
+        if (!ok) return;
+        daten.fensterOk = true;
+        a = await senden();
+      }
+      $('dlg-res').close();
+      const mailFehler = /FEHLER/.test(a.benachrichtigung || '') ? ' Die E-Mail an den Gast ging aber nicht raus.' : '';
+      const warnung = ueberBestaetigt ? '' : (a.warnung || '');
+      toast((r ? 'Gespeichert.' : 'Eingetragen.') + (warnung ? ' ' + warnung : '') + mailFehler, !!(warnung || mailFehler));
+      if (daten.datum !== zustand.datum) zustand.datum = daten.datum;
+      await neuLaden();
+    } catch (e) {
+      fehler('res-fehler', e.message);
+      if (e.code === 'veraltet') neuLaden();
+    } finally {
+      knopf.disabled = false;
+    }
+  }
+
+  /** Fragt nach und liefert true, wenn bestätigt wurde. */
+  function bestaetigen(titel, text) {
+    return new Promise(function (fertig) {
+      const d = $('dlg-frage');
+      $('frage-titel').textContent = titel;
+      $('frage-text').textContent = text;
+      const zu = function (ja) { d.close(); fertig(ja); };
+      $('frage-ja').onclick = function () { zu(true); };
+      $('frage-nein').onclick = function () { zu(false); };
+      d.oncancel = function (ev) { ev.preventDefault(); zu(false); };
+      d.showModal();
+      $('frage-nein').focus();
+    });
+  }
+
+  /** Plätze am Abend, wenn diese Reservierung dazukommt (die bearbeitete selbst zählt nur einmal). */
+  function abendNachher(daten, r) {
+    const andere = alleBuchungen().filter(function (x) {
+      return x.quelle_sys === 'tisch' && x.status === 'aktiv' && x.datum === daten.datum && !istMittag(x) && (!r || x.id !== r.id);
+    });
+    return summe(andere) + Number(daten.personen);
+  }
+
+  function loeschenDialog(r) {
+    zustand.loesche = r;
+    fehler('loeschen-fehler');
+    $('loeschen-text').textContent = datumLang(r.datum) + ', ' + r.von + ' Uhr · ' + r.name + ' · ' + pers(r.personen) + (r.quelle_sys === 'iglu' ? ' · Iglu' : '');
+    const anbieten = !!r.email && r.status === 'aktiv';
+    $('loeschen-info').hidden = !anbieten;
+    $('loeschen-mail').checked = anbieten;
+    $('dlg-loeschen').showModal();
+  }
+
+  async function loeschen() {
+    const r = zustand.loesche;
+    const knopf = $('loeschen-ok');
+    knopf.disabled = true;
+    try {
+      const a = await schreibApi(r.quelle_sys, { aktion: 'team_loeschen', id: r.id, benachrichtigen: !$('loeschen-info').hidden && $('loeschen-mail').checked });
+      $('dlg-loeschen').close();
+      toast(/FEHLER/.test(a.benachrichtigung || '') ? 'Gelöscht, aber die E-Mail an den Gast ging nicht raus.' : 'Gelöscht.');
+      await neuLaden();
+    } catch (e) {
+      fehler('loeschen-fehler', e.message);
+    } finally {
+      knopf.disabled = false;
+    }
+  }
+
+  function sperreFelderAnpassen() {
+    const f = $('form-sperre');
+    const iglu = gewaehlterBereich(f) === 'iglu';
+    $('sperre-innen').hidden = iglu;
+    $('sperre-iglu').hidden = !iglu;
+    $('sperre-innen-details').hidden = f.gesperrt.checked;
+    $('sperre-iglu-zeit').hidden = f.ganzerTag.checked;
+    $('sperre-feld-iglu').hidden = igluNamen().length < 2;
+  }
+
+  function sperreDialog() {
+    const f = $('form-sperre');
+    f.reset();
+    fehler('sperre-fehler');
+    const igluDa = aktiv(quellen.iglu) && quellen.iglu.token;
+    $('sperre-bereich').hidden = !igluDa || !aktiv(quellen.tisch);
+    bereichSetzen(f, aktiv(quellen.tisch) ? 'tisch' : 'iglu');
+    igluAuswahl(f.iglu, true, 'Alle Iglus');
+    f.datum.value = zustand.datum;
+    sperreFelderAnpassen();
+    $('dlg-sperre').showModal();
+  }
+
+  async function sperreSpeichern(ev) {
+    ev.preventDefault();
+    const f = ev.target;
+    const sys = gewaehlterBereich(f);
+    const knopf = $('sperre-speichern');
+    knopf.disabled = true;
+    fehler('sperre-fehler');
+    try {
+      let a;
+      if (sys === 'iglu') {
+        a = await schreibApi('iglu', {
+          aktion: 'team_sperre_anlegen', datum: f.datum.value, iglu: f.iglu.value, grund: f.grund.value,
+          von: f.ganzerTag.checked ? '' : f.von.value, bis: f.ganzerTag.checked ? '' : f.bis.value,
+        });
+      } else {
+        a = await schreibApi('tisch', {
+          aktion: 'team_ausnahme_anlegen', datum: f.datum.value, gesperrt: f.gesperrt.checked,
+          plaetze: f.plaetze.value, letzte: f.letzte.value, grund: f.grund.value,
+        });
+      }
+      $('dlg-sperre').close();
+      toast(a.betroffen ? 'Gespeichert. Achtung: ' + a.betroffen + ' bestehende Reservierung(en) liegen in dieser Sperre.' : 'Gespeichert.', !!a.betroffen);
+      zustand.datum = f.datum.value;
+      await neuLaden();
+    } catch (e) {
+      fehler('sperre-fehler', e.message);
+    } finally {
+      knopf.disabled = false;
+    }
+  }
+
+  async function aufheben(sys, id, knopf) {
+    knopf.disabled = true;
+    try {
+      await schreibApi(sys, { aktion: sys === 'iglu' ? 'team_sperre_loeschen' : 'team_ausnahme_loeschen', id: id });
+      toast('Aufgehoben.');
+      await neuLaden();
+    } catch (e) {
+      toast(e.message, true);
+      knopf.disabled = false;
+    }
+  }
+
+  $('neu').onclick = function () { resDialog(null); };
+  $('sperren').onclick = sperreDialog;
+  $('d-aendern').onclick = function () { const r = zustand.offen; $('detail').close(); resDialog(r); };
+  $('d-loeschen').onclick = function () { const r = zustand.offen; $('detail').close(); loeschenDialog(r); };
+  $('form-res').addEventListener('submit', resSpeichern);
+  $('form-res').addEventListener('change', function (ev) { if (ev.target.name === 'bereich' || ev.target.name === 'datum') resFelderAnpassen(); });
+  $('form-res').email.addEventListener('input', infoHaken);
+  $('loeschen-ok').onclick = loeschen;
+  $('form-sperre').addEventListener('submit', sperreSpeichern);
+  $('form-sperre').addEventListener('change', sperreFelderAnpassen);
+  document.querySelectorAll('[data-schliessen]').forEach(function (b) { b.onclick = function () { b.closest('dialog').close(); }; });
+
+  $('anmelden').addEventListener('submit', anmelden);
+  $('abmelden').onclick = abmelden;
+  $('tag-zurueck').onclick = function () { tagSetzen(plusTage(zustand.datum, -1)); };
+  $('tag-vor').onclick = function () { tagSetzen(plusTage(zustand.datum, 1)); };
+  $('heute').onclick = function () { tagSetzen(zustand.heute); };
+  $('datum').addEventListener('change', function (ev) { tagSetzen(ev.target.value); });
+  $('storno-zeigen').addEventListener('change', zeichnen);
+  $('d-zu').onclick = function () { $('detail').close(); };
+  $('d-da').onclick = function () { if (zustand.offen) daUmschalten(zustand.offen); };
+  $('detail').addEventListener('click', function (ev) { if (ev.target === $('detail')) $('detail').close(); });
+  document.addEventListener('keydown', function (ev) {
+    if ($('seite').hidden || document.querySelector('dialog[open]') || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (ev.key === 'ArrowLeft') $('tag-zurueck').click();
+    if (ev.key === 'ArrowRight') $('tag-vor').click();
+  });
+  let breiteVorher = innerWidth;
+  addEventListener('resize', function () { if (Math.abs(innerWidth - breiteVorher) > 40 && zustand.datum) { breiteVorher = innerWidth; zeichnen(); } });
+  setInterval(function () { if (!brauchtLogin() && document.visibilityState === 'visible' && !document.querySelector('dialog[open]')) laden(true); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && !brauchtLogin()) laden(true); });
+
+  ansicht();
+  if (!brauchtLogin()) laden();
+})();
+</script>
+</body>
+</html>
