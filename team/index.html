@@ -190,6 +190,16 @@ dialog dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; marg
 dialog dt { color: var(--grau); font-size: 14px; }
 dialog dd { margin: 0; overflow-wrap: anywhere; }
 dialog .notiz-gross { background: var(--notiz); padding: 8px 10px; margin: 0 0 16px; white-space: pre-wrap; }
+/* Verlauf */
+#d-verlauf { margin: 4px 0 16px; border-top: 1px solid var(--linie); padding-top: 10px; max-height: 40vh; overflow: auto; }
+#d-verlauf h3 { font: 600 13px/1.3 var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--grau); margin: 0 0 8px; }
+.verlauf { list-style: none; margin: 0; padding: 0; }
+.verlauf li { display: grid; grid-template-columns: 92px 1fr; gap: 2px 10px; padding: 7px 0; border-bottom: 1px solid var(--linie); font-size: 14px; }
+.verlauf li:last-child { border-bottom: 0; }
+.verlauf .v-zeit { color: var(--grau); font-variant-numeric: tabular-nums; grid-row: span 2; }
+.verlauf .v-wer { font-weight: 600; font-size: 12px; color: var(--grau); }
+.verlauf .v-was { overflow-wrap: anywhere; }
+#d-verlauf .klein-hinweis { color: var(--grau); font-size: 13px; margin: 8px 0 0; }
 .dialog-knoepfe { display: flex; gap: 10px; flex-wrap: wrap; }
 .werkzeuge { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; }
 .hinweise { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
@@ -261,9 +271,11 @@ dialog { max-height: calc(100vh - 24px); overflow-y: auto; }
   <p class="unter" id="d-termin"></p>
   <div class="notiz-gross" id="d-notiz" hidden></div>
   <dl id="d-felder"></dl>
+  <div id="d-verlauf" hidden></div>
   <div class="dialog-knoepfe">
     <button class="knopf" type="button" id="d-da" hidden>Ist da</button>
     <button class="knopf" type="button" id="d-aendern">Ändern</button>
+    <button class="knopf leise" type="button" id="d-verlauf-knopf">Verlauf</button>
     <button class="knopf leise" type="button" id="d-loeschen">Löschen</button>
     <button class="knopf leise" type="button" id="d-zu">Schließen</button>
   </div>
@@ -752,6 +764,67 @@ window.UEBERSICHT = {
     return Object.assign({}, (q.alt && q.alt.angekommen) || {}, (q.daten && q.daten.angekommen) || {});
   }
   function schluessel(r) { return r.quelle_sys + ':' + r.id; }
+
+  /* ---------- Verlauf ---------- */
+
+  function datumPunkt(iso) { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '.' + m[2] + '.' + m[1] : String(iso || ''); }
+  function terminKurz(r) { return datumPunkt(r.datum) + ', ' + r.von + ' Uhr, ' + r.personen + ' Pers.'; }
+  function mailHinweis(stand) { return !stand ? '' : /FEHLER/.test(stand) ? ' · E-Mail an den Gast ging nicht raus' : ' · Gast per E-Mail informiert'; }
+  /** Was hat sich geändert? z. B. "Ankunft: 18:00 → 18:30" (gleiche Schreibweise wie in der Tischreservierung) */
+  function aenderungenText(alt, neu) {
+    const teile = [];
+    const feld = function (name, a, b, form) {
+      a = String(a === undefined || a === null ? '' : a).trim();
+      b = String(b === undefined || b === null ? '' : b).trim();
+      if (a === b) return;
+      const f = form || function (x) { return x; };
+      teile.push(name + ': ' + (a ? f(a) : '–') + ' → ' + (b ? f(b) : '–'));
+    };
+    feld('Datum', alt.datum, neu.datum, datumPunkt);
+    feld('Ankunft', alt.von, neu.von);
+    feld('Personen', alt.personen, neu.personen);
+    feld('Name', alt.name, neu.name);
+    feld('Telefon', alt.telefon, neu.telefon);
+    feld('E-Mail', alt.email, neu.email);
+    feld('Anmerkung', alt.anmerkung, neu.anmerkung);
+    return teile.join(' · ');
+  }
+  function igluVerlauf(id, was) {
+    if (!id || !quellen.tisch.token) return;
+    schreibApi('tisch', { aktion: 'team_verlauf_neu', schluessel: 'iglu:' + id, was: was }).catch(function () { /* nicht so wichtig */ });
+  }
+  function verlaufZeit(z) { const s = String(z || ''); return s.length >= 16 ? s.slice(8, 10) + '.' + s.slice(5, 7) + '. ' + s.slice(11, 16) : s; }
+
+  async function verlaufZeigen(r) {
+    const box = $('d-verlauf');
+    box.hidden = false;
+    box.replaceChildren(h('h3', { text: 'Verlauf' }), h('p', { class: 'klein-hinweis', text: 'Wird geladen …' }));
+    let eintraege = [];
+    try {
+      const a = await schreibApi('tisch', { aktion: 'team_verlauf', schluessel: schluessel(r) });
+      eintraege = a.eintraege || [];
+    } catch (e) {
+      if (zustand.offen === r) box.replaceChildren(h('h3', { text: 'Verlauf' }), h('p', { class: 'fehler', text: 'Konnte nicht geladen werden: ' + e.message }));
+      return;
+    }
+    if (zustand.offen !== r) return;
+    const liste = eintraege.slice();
+    // Anlegen und Storno durch den Gast stehen auch in der Reservierung selbst
+    if (!liste.some(function (x) { return /angelegt|übernommen/.test(x.was); }) && r.erstellt) {
+      liste.push({ zeit: r.erstellt, wer: ({ Online: 'Gast (online)', Team: 'Team', Odoo: 'Odoo' })[r.quelle] || r.quelle || '',
+        was: r.quelle === 'Odoo' ? 'aus Odoo übernommen' : 'Reservierung angelegt' });
+    }
+    if (r.status === 'storniert' && r.geaendert && !liste.some(function (x) { return /storniert/.test(x.was); })) {
+      liste.push({ zeit: r.geaendert, wer: 'Gast', was: 'storniert' });
+    }
+    liste.sort(function (a, b) { return a.zeit < b.zeit ? 1 : a.zeit > b.zeit ? -1 : 0; });
+    box.replaceChildren(
+      h('h3', { text: 'Verlauf' }),
+      liste.length ? h('ol', { class: 'verlauf' }, liste.map(function (x) {
+        return h('li', {}, h('span', { class: 'v-zeit', text: verlaufZeit(x.zeit) }), h('span', { class: 'v-wer', text: x.wer }), h('span', { class: 'v-was', text: x.was }));
+      })) : '',
+      h('p', { class: 'klein-hinweis', text: 'Änderungen werden seit dem 02.12.2026 aufgezeichnet, frühere sind nicht drin.' }));
+  }
   function istDa(r) { return daListe()[schluessel(r)] || ''; }
   /** Anmelden geht für gebuchte Gäste von heute und den Tagen davor, solange die Tischreservierung läuft. */
   function anmeldbar(r) {
@@ -914,6 +987,8 @@ window.UEBERSICHT = {
     feld('Status', r.status === 'aktiv' ? 'gebucht' : r.status);
     feld('Eingetragen', ({ Online: 'online vom Gast', Team: 'vom Team', Odoo: 'aus Odoo übernommen' })[r.quelle] || r.quelle);
     feld('Erstellt', r.erstellt ? r.erstellt.slice(8, 10) + '.' + r.erstellt.slice(5, 7) + '. ' + r.erstellt.slice(11, 16) + ' Uhr' : '');
+    // anderer Gast geöffnet → Verlauf zuklappen
+    if (!zustand.offen || schluessel(zustand.offen) !== schluessel(r)) { $('d-verlauf').hidden = true; $('d-verlauf').replaceChildren(); }
     zustand.offen = r;
     $('d-aendern').hidden = r.status !== 'aktiv';
     const kannDa = anmeldbar(r);
@@ -1078,6 +1153,11 @@ window.UEBERSICHT = {
         a = await senden();
       }
       $('dlg-res').close();
+      // Änderungen am Iglu im gemeinsamen Verlauf festhalten (die Tischreservierung macht das selbst)
+      if (sys === 'iglu') {
+        const was = r ? (aenderungenText(r, daten) || 'gespeichert, nichts geändert') : 'Reservierung angelegt: ' + terminKurz(daten);
+        igluVerlauf(r ? r.id : a.id, was + mailHinweis(a.benachrichtigung));
+      }
       const mailFehler = /FEHLER/.test(a.benachrichtigung || '') ? ' Die E-Mail an den Gast ging aber nicht raus.' : '';
       const warnung = ueberBestaetigt ? '' : (a.warnung || '');
       toast((r ? 'Gespeichert.' : 'Eingetragen.') + (warnung ? ' ' + warnung : '') + mailFehler, !!(warnung || mailFehler));
@@ -1131,6 +1211,7 @@ window.UEBERSICHT = {
     try {
       const a = await schreibApi(r.quelle_sys, { aktion: 'team_loeschen', id: r.id, benachrichtigen: !$('loeschen-info').hidden && $('loeschen-mail').checked });
       $('dlg-loeschen').close();
+      if (r.quelle_sys === 'iglu') igluVerlauf(r.id, 'gelöscht' + mailHinweis(a.benachrichtigung));
       toast(/FEHLER/.test(a.benachrichtigung || '') ? 'Gelöscht, aber die E-Mail an den Gast ging nicht raus.' : 'Gelöscht.');
       await neuLaden();
     } catch (e) {
@@ -1227,6 +1308,11 @@ window.UEBERSICHT = {
   $('storno-zeigen').addEventListener('change', zeichnen);
   $('d-zu').onclick = function () { $('detail').close(); };
   $('d-da').onclick = function () { if (zustand.offen) daUmschalten(zustand.offen); };
+  $('d-verlauf-knopf').onclick = function () {
+    if (!zustand.offen) return;
+    if (!$('d-verlauf').hidden) { $('d-verlauf').hidden = true; return; }
+    verlaufZeigen(zustand.offen);
+  };
   $('detail').addEventListener('click', function (ev) { if (ev.target === $('detail')) $('detail').close(); });
   document.addEventListener('keydown', function (ev) {
     if ($('seite').hidden || document.querySelector('dialog[open]') || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
