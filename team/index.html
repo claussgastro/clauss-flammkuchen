@@ -719,7 +719,13 @@ window.UEBERSICHT = {
   function ausnahmeText(a) {
     if (a.plaetze === '0') return 'online gesperrt';
     const t = [];
-    if (a.plaetze !== '') t.push('nur ' + a.plaetze + ' Plätze online');
+    if (a.plaetze !== '') {
+      const std = (quellen.tisch.daten && quellen.tisch.daten.plaetze) || C.plaetzeStandard;
+      if (Number(a.plaetze) <= std) t.push('nur ' + a.plaetze + ' Plätze online');
+      else if (a.freigabe === 'abgelehnt') t.push(a.plaetze + ' Plätze abgelehnt, es bleibt bei ' + std);
+      else if (a.freigabe && a.freigabe !== 'ja') t.push(a.plaetze + ' statt ' + std + ' Plätze angefragt – wartet auf Freigabe');
+      else t.push(a.plaetze + ' statt ' + std + ' Plätze');
+    }
     if (a.letzte) t.push('letzte Ankunft ' + a.letzte);
     return t.join(', ');
   }
@@ -1265,7 +1271,13 @@ window.UEBERSICHT = {
         });
       }
       $('dlg-sperre').close();
-      toast(a.betroffen ? 'Gespeichert. Achtung: ' + a.betroffen + ' bestehende Reservierung(en) liegen in dieser Sperre.' : 'Gespeichert.', !!a.betroffen);
+      if (a.freigabe === 'offen') {
+        toast(a.telegram === false
+          ? 'Gespeichert. Die zusätzlichen Plätze gelten erst nach der Freigabe. Die Telegram-Nachricht ging nicht raus – freigeben geht auch in der Tabelle (Tab „Ausnahmen“, Spalte „Freigabe“: ja).'
+          : 'Gespeichert. Die zusätzlichen Plätze gelten erst, wenn sie per Telegram freigegeben sind.', true);
+      } else {
+        toast(a.betroffen ? 'Gespeichert. Achtung: ' + a.betroffen + ' bestehende Reservierung(en) liegen in dieser Sperre.' : 'Gespeichert.', !!a.betroffen);
+      }
       zustand.datum = f.datum.value;
       await neuLaden();
     } catch (e) {
