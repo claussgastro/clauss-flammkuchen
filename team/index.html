@@ -261,7 +261,7 @@ dialog { max-height: calc(100vh - 24px); overflow-y: auto; }
   <div class="liste" id="liste"></div>
   <div class="optionen">
     <div class="legende"><span class="l-innen">Innen</span><span class="l-iglu">Iglu</span><span class="l-notiz">Anmerkung</span></div>
-    <label><input type="checkbox" id="storno-zeigen"> Stornierte zeigen</label>
+    <label><input type="checkbox" id="storno-zeigen"> Stornierte und gelöschte zeigen</label>
   </div>
   <p class="stand" id="stand"></p>
 </main>
@@ -531,7 +531,7 @@ window.UEBERSICHT = {
     const q = quellen[name];
     if (!aktiv(q) || !q.token) return;
     try {
-      const d = await api(q, { aktion: 'team_liste', token: q.token, vergangen: !!vergangen });
+      const d = await api(q, { aktion: 'team_liste', token: q.token, vergangen: !!vergangen, mitGeloeschten: true });
       if (vergangen) q.alt = d; else q.daten = d;
     } catch (e) {
       if (e.code === 'login') { q.token = null; schreiben('uebersicht_' + name, null); }
@@ -734,6 +734,7 @@ window.UEBERSICHT = {
     const iglu = r.quelle_sys === 'iglu';
     const marken = [];
     if (r.status === 'storniert') marken.push(h('span', { class: 'marke', text: 'storniert' }));
+    if (r.status === 'gelöscht') marken.push(h('span', { class: 'marke', text: 'gelöscht' }));
     if (r.quelle === 'Team') marken.push(h('span', { class: 'marke', text: 'vom Team' }));
     if (r.quelle === 'Odoo') marken.push(h('span', { class: 'marke', text: 'aus Odoo' }));
     const kannDa = anmeldbar(r);
@@ -743,7 +744,7 @@ window.UEBERSICHT = {
     else if (spaet) marken.unshift(h('span', { class: 'marke spaet', text: 'noch nicht da' }));
     const k = h('button', {
       type: 'button',
-      class: 'buchung' + (iglu ? ' iglu' : '') + (r.status === 'storniert' ? ' storniert' : '') + (Number(r.personen) >= 10 ? ' gross' : '') +
+      class: 'buchung' + (iglu ? ' iglu' : '') + (r.status === 'storniert' || r.status === 'gelöscht' ? ' storniert' : '') + (Number(r.personen) >= 10 ? ' gross' : '') +
         (kannDa ? ' mit-haken' : '') + (da ? ' da' : '') + (spaet ? ' spaet' : ''),
       'aria-label': r.von + ' Uhr, ' + r.name + ', ' + pers(r.personen) + (iglu ? ', Iglu' : '') + (r.anmerkung ? ', Anmerkung: ' + r.anmerkung : ''),
       onclick: function () { detail(r); },
@@ -822,6 +823,9 @@ window.UEBERSICHT = {
     }
     if (r.status === 'storniert' && r.geaendert && !liste.some(function (x) { return /storniert/.test(x.was); })) {
       liste.push({ zeit: r.geaendert, wer: 'Gast', was: 'storniert' });
+    }
+    if (r.status === 'gelöscht' && r.geaendert && !liste.some(function (x) { return /gelöscht/.test(x.was); })) {
+      liste.push({ zeit: r.geaendert, wer: 'Team', was: 'gelöscht' });
     }
     liste.sort(function (a, b) { return a.zeit < b.zeit ? 1 : a.zeit > b.zeit ? -1 : 0; });
     box.replaceChildren(
@@ -997,6 +1001,8 @@ window.UEBERSICHT = {
     if (!zustand.offen || schluessel(zustand.offen) !== schluessel(r)) { $('d-verlauf').hidden = true; $('d-verlauf').replaceChildren(); }
     zustand.offen = r;
     $('d-aendern').hidden = r.status !== 'aktiv';
+    // Schon gelöschte Reservierungen kann man nur noch ansehen
+    $('d-loeschen').hidden = r.status === 'gelöscht';
     const kannDa = anmeldbar(r);
     const da = kannDa ? istDa(r) : '';
     $('d-da').hidden = !kannDa;
