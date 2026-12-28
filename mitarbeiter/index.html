@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14110f">
+<title>Mitarbeiter · Clauß Flammkuchen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14110f; --card:#1d1916; --card2:#24201c; --line:#2f2924;
+    --text:#f4ede5; --muted:#a69b90; --faint:#6f655c;
+    --ember:#ff7a3d; --ember-soft:rgba(255,122,61,.16);
+    --gold:#e9b54f; --iglu:#6cb6ff; --iglu-soft:rgba(108,182,255,.15); --good:#5cc684; --good-soft:rgba(92,198,132,.14);
+    --warn:#ffb54a; --bad:#ff6b6b; --r:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;padding:env(safe-area-inset-top) 0 40px}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  input{font:inherit;color:var(--text)}
+  .wrap{max-width:720px;margin:0 auto;padding:16px}
+  .logo{text-align:center;line-height:1}
+  .logo .script{font-family:Caveat,cursive;font-size:60px;font-weight:600}
+  .logo .caps{font-size:11px;letter-spacing:.55em;font-weight:600;margin-top:2px;padding-left:.55em;color:var(--muted)}
+
+  /* Anmeldung */
+  #login{min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px}
+  .box{display:flex;flex-direction:column;gap:12px;width:100%;max-width:320px}
+  .box label{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:-6px}
+  .box input[type=text],.box input[type=password]{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:17px;outline:none;width:100%}
+  .box input:focus{border-color:var(--ember)}
+  .pwrow{position:relative}
+  .pwrow button{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);padding:8px}
+  .merken{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:2px 0}
+  .merken input{width:18px;height:18px;accent-color:var(--ember)}
+  .btn{background:var(--ember);color:#1a0f08;font-weight:700;border-radius:14px;padding:15px;font-size:16px}
+  .btn:disabled{opacity:.6}
+  .msg{min-height:20px;font-size:14px;color:var(--bad);text-align:center}
+
+  /* Kopf */
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 18px}
+  .hallo{font-size:22px;font-weight:800}
+  .hallo small{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:2px}
+  .ghost{border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px;color:var(--muted)}
+  .monat{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px;margin-bottom:14px}
+  .monat button{width:44px;height:44px;border-radius:12px;font-size:22px;color:var(--muted)}
+  .monat button:hover{background:var(--card2);color:var(--text)}
+  .monat h2{font-size:18px;font-weight:700}
+
+  /* Zahlen */
+  .zahlen{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .zahl{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 12px}
+  .zahl b{display:block;font-size:24px;font-weight:800}
+  .zahl span{font-size:12px;color:var(--muted)}
+  .zahl.plan b{color:var(--ember)} .zahl.stemp b{color:var(--good)}
+
+  .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+  .tabs button{flex:1;padding:10px;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted)}
+  .tabs button.an{background:var(--card2);color:var(--text)}
+
+  /* Tage */
+  .liste{display:flex;flex-direction:column;gap:8px}
+  .tag{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+  .tag.vorbei{opacity:.78}
+  .tag.heute{border-color:var(--ember);box-shadow:0 0 0 1px var(--ember) inset}
+  .datum{text-align:center;line-height:1.1}
+  .datum .wt{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase}
+  .datum .nr{font-size:24px;font-weight:800}
+  .zeilen{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .z{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}
+  .chip{font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px;white-space:nowrap}
+  .chip.lang{background:var(--ember);color:#1a0f08}
+  .chip.kurz{background:rgba(255,122,61,.22);color:#ffb38f}
+  .team{font-size:13px;color:var(--muted);line-height:1.5;padding-left:2px}
+  .team .wer{color:var(--faint);font-weight:600;margin-right:4px}
+  .team .k{color:#f2c86b} .team .s{color:#c9a6ff}
+  .team i{font-style:normal;color:var(--faint)}
+  .chip.plan{background:var(--card2);color:var(--muted)}
+  .bereich{font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;border:1.5px solid;white-space:nowrap}
+  .bereich.kueche{color:#f2c86b;border-color:rgba(242,200,107,.55)}
+  .bereich.service{color:#c9a6ff;border-color:rgba(201,166,255,.55)}
+  .monat button:disabled{opacity:.25;cursor:default;background:none}
+  .legende{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:8px}
+  .legende .reihe{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .legende .reihe b{color:var(--text);font-weight:600}
+  .legende .wa{border-top:1px solid var(--line);padding-top:8px;line-height:1.4}
+  .chip.stemp{background:var(--good-soft);color:var(--good)}
+  .chip.offen{background:rgba(255,181,74,.16);color:var(--warn)}
+  .z .std{margin-left:auto;color:var(--muted);font-size:14px;white-space:nowrap}
+  .z.leer{color:var(--faint);font-size:14px}
+  .z .std b{color:var(--text);font-weight:700}
+  .rechnung{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted);background:var(--card2);border-radius:10px;padding:6px 10px}
+  .rechnung .minus{color:var(--warn);font-weight:600}
+  .rechnung .gleich{margin-left:auto;color:var(--good);font-weight:700;font-size:14px;white-space:nowrap}
+  .summe{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px;color:var(--muted)}
+  .summe b{text-align:right;color:var(--text);font-weight:600;white-space:nowrap}
+  .summe .minus{color:var(--warn)}
+  .summe .ende{border-top:1px solid var(--line);padding-top:8px;color:var(--text);font-weight:700}
+  .summe .ende.zahl2{color:var(--good);font-size:17px}
+  .summe .klein{grid-column:1/-1;font-size:12px;color:var(--faint)}
+  .hinweis{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:18px;text-align:center;color:var(--muted);font-size:14px}
+  .fuss{text-align:center;color:var(--faint);font-size:12px;margin-top:18px}
+  .lade{opacity:.5;pointer-events:none}
+  [hidden]{display:none!important}
+  @media(max-width:420px){.zahl b{font-size:20px}.tag{grid-template-columns:48px 1fr;gap:10px}}
+</style>
+</head>
+<body>
+
+<!-- ============ Anmeldung ============ -->
+<section id="login">
+  <div class="logo"><div class="script">Clauß</div><div class="caps">MITARBEITER</div></div>
+  <form class="box" id="form" autocomplete="on">
+    <label for="name">Name <span style="font-weight:500;color:var(--faint)">(Vorname reicht)</span></label>
+    <input type="text" id="name" name="username" autocomplete="username" required>
+    <label for="pw">Passwort</label>
+    <div class="pwrow">
+      <input type="password" id="pw" name="password" autocomplete="current-password" placeholder="Dein Passwort" required>
+      <button type="button" id="zeigen">zeigen</button>
+    </div>
+    <label class="merken"><input type="checkbox" id="merken" checked> Auf diesem Gerät angemeldet bleiben</label>
+    <button class="btn" id="losBtn" type="submit">Anmelden</button>
+    <div class="msg" id="msg"></div>
+  </form>
+</section>
+
+<!-- ============ Meine Übersicht ============ -->
+<main id="app" class="wrap" hidden>
+  <header>
+    <div class="hallo">Hallo <span id="wer"></span>!<small>Deine Tage und Zeiten</small></div>
+    <button class="ghost" id="abmelden">Abmelden</button>
+  </header>
+
+  <div class="monat">
+    <button id="zurueck" aria-label="Monat zurück">‹</button>
+    <h2 id="titel">…</h2>
+    <button id="vor" aria-label="Monat vor">›</button>
+  </div>
+
+  <div class="zahlen">
+    <div class="zahl plan"><b id="nPlan">–</b><span>geplante Schichten</span></div>
+    <div class="zahl"><b id="langKurz">–</b><span>lang · kurz</span></div>
+    <div class="zahl stemp"><b id="hStemp">–</b><span>Arbeitszeit, Pause schon abgezogen</span></div>
+  </div>
+
+  <div class="legende">
+    <div class="reihe"><span class="chip lang">Lange Schicht</span><span>Küche ab 15 Uhr · Service ab 16:30 Uhr</span></div>
+    <div class="reihe"><span class="chip kurz">Kurze Schicht</span><span>Küche und Service ab 18 Uhr</span></div>
+    <div class="reihe"><span class="bereich kueche">🍳 Küche</span><span class="bereich service">🍷 Service</span><span>= wo du eingeteilt bist</span></div>
+    <div class="wa">Das sind die üblichen Startzeiten. Steht in der WhatsApp-Gruppe eine andere Uhrzeit oder ein Hinweis, gilt die WhatsApp-Nachricht.</div>
+  </div>
+
+  <div class="tabs">
+    <button data-f="alle" class="an">Alles</button>
+    <button data-f="plan">Geplant</button>
+    <button data-f="stemp">Gestempelt</button>
+  </div>
+
+  <div class="liste" id="liste"></div>
+  <div class="fuss" id="stand"></div>
+</main>
+
+<script>
+/* ====== EINSTELLUNG: Web-App-URL vom Apps Script „Mitarbeiter-Seite“ ====== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbz01EDv5jhW_SC7mMqqbYjrNnY3jworPzEpj_W8_8rpzNlItQ685QwVKJBfn-voc0vj/exec';
+/* ========================================================================= */
+
+const KEY = 'claussMitarbeiter';
+/* Pause pro Tag (wird von der gestempelten Zeit abgezogen):
+   über 6 Std. → 30 Min, über 9 Std. → 45 Min (Arbeitszeitgesetz) */
+const PAUSE_REGEL = [ { ab: 9, minuten: 45 }, { ab: 6, minuten: 30 } ];
+const PAUSE_TEXT = 'Pause: über 6 Std. am Tag 30 Min, über 9 Std. 45 Min.';
+const ERSTER_MONAT = '2026-12';   // früher kann man nicht zurückblättern
+const WT = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+let zugang = null, ym = null, daten = null, filter = 'alle';
+const $ = id => document.getElementById(id);
+
+function heuteYm(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+function schiebe(y, n){ let a = +y.slice(0,4), m = +y.slice(5,7) - 1 + n; a += Math.floor(m/12); m = ((m%12)+12)%12; return a + '-' + String(m+1).padStart(2,'0'); }
+function hm(h){ const min = Math.round((h || 0) * 60); return Math.floor(min/60) + ':' + String(min % 60).padStart(2,'0') + ' Std.'; }
+function pauseFuer(h){ for (const r of PAUSE_REGEL) if (h > r.ab) return r.minuten / 60; return 0; }
+// Pro Tag: gestempelt, Pause, Arbeitszeit (nur abgeschlossene Stempel)
+function tagRechnung(st){ const brutto = st.filter(s => !s.offen && s.stunden != null).reduce((a,s) => a + s.stunden, 0);
+  const pause = Math.min(pauseFuer(brutto), brutto); return { brutto, pause, netto: brutto - pause }; }
+function zahl(x){ return (Math.round(x*100)/100).toLocaleString('de-DE', {maximumFractionDigits:2}); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// Schicht-Code (K1, K2, S1, S2) → lange/kurze Schicht, Bereich, Startzeit
+function uhr(t){ const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); if (!m) return ''; return (+m[1]) + (m[2] === '00' ? '' : ':' + m[2]) + ' Uhr'; }
+function schicht(p){
+  const c = String(p.code || '').trim().toUpperCase();
+  const m = c.match(/^([KS])\s*([12])$/);
+  if (!m) return { art: '', cls: 'plan', titel: p.code, bereich: p.bereich || '', ab: uhr(p.beginn) };
+  const lang = m[2] === '1', kueche = m[1] === 'K';
+  const std = lang ? (kueche ? '15:00' : '16:30') : '18:00';
+  return { art: lang ? 'lang' : 'kurz', cls: lang ? 'lang' : 'kurz', titel: lang ? 'Lange Schicht' : 'Kurze Schicht',
+           bereich: kueche ? 'Küche' : 'Service', ab: uhr(p.beginn || std) };
+}
+
+// Wer arbeitet an dem Tag sonst noch (nach Küche/Service, lange Schicht zuerst)
+function teamZeile(k){
+  if (!k || !k.length) return '';
+  const teil = (b, cls, icon) => {
+    const l = k.filter(x => x.code[0] === b).sort((x, y) => x.code.localeCompare(y.code));
+    if (!l.length) return '';
+    return '<span class="' + cls + '">' + icon + '</span> ' + l.map(x => esc(x.name) + (x.code[1] === '2' ? ' <i>(kurz)</i>' : '')).join(', ');
+  };
+  const t = [teil('K', 'k', '🍳'), teil('S', 's', '🍷')].filter(Boolean);
+  return t.length ? '<div class="team"><span class="wer">Mit dir:</span>' + t.join(' &nbsp;·&nbsp; ') + '</div>' : '';
+}
+
+async function frage(body){
+  const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body) });
+  return r.json();
+}
+
+/* ---------- Anmelden ---------- */
+$('zeigen').onclick = () => { const p = $('pw'); p.type = p.type === 'password' ? 'text' : 'password'; $('zeigen').textContent = p.type === 'password' ? 'zeigen' : 'verbergen'; };
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  $('msg').textContent = '';
+  $('losBtn').disabled = true; $('losBtn').textContent = 'Einen Moment …';
+  const z = { name: $('name').value.trim(), pw: $('pw').value };
+  try {
+    const res = await frage({ name: z.name, pw: z.pw, monat: heuteYm() });
+    if (!res.ok) throw new Error(res.fehler || 'Anmeldung fehlgeschlagen.');
+    zugang = { name: res.name, pw: z.pw };
+    if ($('merken').checked) localStorage.setItem(KEY, JSON.stringify(zugang)); else localStorage.removeItem(KEY);
+    zeigeApp(res);
+  } catch(err){
+    $('msg').textContent = err.message === 'Failed to fetch' ? 'Keine Verbindung. Bitte Internet prüfen.' : err.message;
+  } finally {
+    $('losBtn').disabled = false; $('losBtn').textContent = 'Anmelden';
+  }
+};
+
+$('abmelden').onclick = () => {
+  localStorage.removeItem(KEY); zugang = null; daten = null;
+  $('pw').value = ''; $('app').hidden = true; $('login').hidden = false;
+};
+
+/* ---------- Übersicht ---------- */
+function zeigeApp(res){
+  $('login').hidden = true; $('app').hidden = false;
+  $('wer').textContent = res.name;
+  setzeMonat(res.monat);
+}
+
+async function ladeMonat(neu){
+  if (neu < ERSTER_MONAT) neu = ERSTER_MONAT;
+  $('app').classList.add('lade');
+  try {
+    const res = await frage({ name: zugang.name, pw: zugang.pw, monat: neu });
+    if (!res.ok) {
+      if (/Passwort|eingerichtet/.test(res.fehler || '')) { $('abmelden').click(); $('msg').textContent = res.fehler; return; }
+      throw new Error(res.fehler);
+    }
+    setzeMonat(res.monat);
+  } catch(err){
+    $('liste').innerHTML = '<div class="hinweis">Konnte nicht laden: ' + esc(err.message) + '</div>';
+  } finally { $('app').classList.remove('lade'); }
+}
+
+function setzeMonat(m){
+  daten = m; ym = m.ym;
+  $('titel').textContent = m.titel;
+  $('zurueck').disabled = schiebe(m.ym, -1) < ERSTER_MONAT;
+  const nLang = m.plan.filter(t => schicht(t).art === 'lang').length;
+  const nKurz = m.plan.filter(t => schicht(t).art === 'kurz').length;
+  const proTag = {};
+  m.stempel.forEach(s => (proTag[s.datum] = proTag[s.datum] || []).push(s));
+  const sum = { brutto: 0, pause: 0, netto: 0, tage: 0 };
+  Object.keys(proTag).forEach(k => { const r = tagRechnung(proTag[k]); sum.brutto += r.brutto; sum.pause += r.pause; sum.netto += r.netto; if (r.brutto) sum.tage++; });
+  m.summe = sum;
+  $('nPlan').textContent = m.planDa ? m.plan.length : '–';
+  $('langKurz').textContent = m.planDa ? nLang + ' · ' + nKurz : '–';
+  $('hStemp').textContent = hm(sum.netto).replace(' Std.', '');
+  $('stand').textContent = 'Stand: ' + m.stand + ' Uhr';
+  zeichne();
+}
+
+function zeichne(){
+  const m = daten, tage = {};
+  m.plan.forEach(p => (tage[p.datum] = tage[p.datum] || {plan:[], stemp:[]}).plan.push(p));
+  m.stempel.forEach(s => (tage[s.datum] = tage[s.datum] || {plan:[], stemp:[]}).stemp.push(s));
+  let keys = Object.keys(tage).sort();
+  if (filter === 'plan') keys = keys.filter(k => tage[k].plan.length);
+  if (filter === 'stemp') keys = keys.filter(k => tage[k].stemp.length);
+
+  let html = '';
+  if (filter !== 'plan' && m.summe && m.summe.brutto) {
+    const su = m.summe;
+    html += '<div class="summe"><span>Gestempelt an ' + su.tage + ' Tag' + (su.tage === 1 ? '' : 'en') + '</span><b>' + hm(su.brutto) + '</b>' +
+            '<span>Pausen</span><b class="minus">− ' + hm(su.pause) + '</b>' +
+            '<span class="ende">Arbeitszeit im ' + esc(m.titel.split(' ')[0]) + '</span><b class="ende zahl2">' + hm(su.netto) + '</b>' +
+            '<span class="klein">' + PAUSE_TEXT + '</span></div>';
+  }
+  if (!m.planDa && filter !== 'stemp') html += '<div class="hinweis">Der Plan für ' + esc(m.titel) + ' ist noch nicht fertig.</div>';
+  if (!keys.length) {
+    if (m.planDa || filter === 'stemp') html += '<div class="hinweis">' + (filter === 'stemp' ? 'Keine gestempelten Zeiten in diesem Monat.' : filter === 'plan' ? 'Keine geplanten Tage in diesem Monat.' : 'In diesem Monat ist nichts eingetragen.') + '</div>';
+  }
+  keys.forEach(k => {
+    const t = tage[k], d = new Date(k + 'T12:00:00');
+    const cls = k === m.heute ? ' heute' : (k < m.heute ? ' vorbei' : '');
+    let z = '';
+    if (filter !== 'stemp') {
+      t.plan.forEach(p => {
+        const sc = schicht(p);
+        z += '<div class="z"><span class="chip ' + sc.cls + '">' + esc(sc.titel) + '</span>' +
+             (sc.bereich ? '<span class="bereich ' + (sc.bereich === 'Küche' ? 'kueche">🍳 ' : sc.bereich === 'Service' ? 'service">🍷 ' : '">') + esc(sc.bereich) + '</span>' : '') +
+             (sc.ab ? '<span>ab ' + esc(sc.ab) + '</span>' : '') + '</div>' + teamZeile(p.kollegen);
+      });
+      if (!t.plan.length && filter === 'alle') z += '<div class="z leer">nicht geplant</div>';
+    }
+    if (filter !== 'plan') {
+      const geplanteBereiche = t.plan.map(p => schicht(p).bereich);
+      t.stemp.forEach(s => {
+        const sb = String(s.bereich || '').trim();
+        const zeigeB = sb && !geplanteBereiche.includes(sb);   // nur, wenn nicht geplant oder anderer Bereich
+        const vergessen = s.offen && (Date.now() - new Date(k + 'T' + s.von + ':00').getTime()) > 14 * 3600e3;   // seit über 14 Std. offen = Abmeldung vergessen
+        z += '<div class="z">' + (s.offen ? '<span class="chip offen">' + (vergessen ? 'Ausstempeln fehlt' : 'Läuft gerade') + '</span>' : '<span class="chip stemp">Gestempelt</span>') +
+             (zeigeB ? '<span class="bereich ' + (sb === 'Küche' ? 'kueche">🍳 ' : sb === 'Service' ? 'service">🍷 ' : '">') + esc(sb) + '</span>' : '') +
+             esc(s.von) + '–' + (s.offen ? '…' : esc(s.bis)) + ' Uhr' +
+             (s.stunden != null && !s.offen ? '<span class="std">' + hm(s.stunden) + '</span>' : '') + '</div>';
+      });
+      const r = tagRechnung(t.stemp);
+      if (r.brutto) {
+        z += '<div class="rechnung">' + (r.pause ? '<span>' + hm(r.brutto) + '</span><span class="minus">− ' + Math.round(r.pause*60) + ' Min Pause</span>' : '<span>keine Pause abgezogen</span>') +
+             '<span class="gleich">= ' + hm(r.netto) + '</span></div>';
+      }
+      if (!t.stemp.length && filter === 'alle' && k < m.heute) z += '<div class="z leer">nicht gestempelt</div>';
+    }
+    html += '<div class="tag' + cls + '"><div class="datum"><div class="wt">' + (k === m.heute ? 'Heute' : WT[d.getDay()]) +
+            '</div><div class="nr">' + d.getDate() + '.</div></div><div class="zeilen">' + z + '</div></div>';
+  });
+  $('liste').innerHTML = html;
+}
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('an', x === b));
+  filter = b.dataset.f; if (daten) zeichne();
+});
+$('zurueck').onclick = () => { const z = schiebe(ym, -1); if (z >= ERSTER_MONAT) ladeMonat(z); };
+$('vor').onclick = () => ladeMonat(schiebe(ym, 1));
+
+/* ---------- Start: gemerkte Anmeldung ---------- */
+(async function start(){
+  try { zugang = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e) { zugang = null; }
+  if (!zugang) return;
+  $('name').value = zugang.name;
+  $('login').classList.add('lade');
+  try {
+    const res = await frage({ name: zugang.name, pw: zugang.pw, monat: heuteYm() });
+    if (res.ok) zeigeApp(res); else { localStorage.removeItem(KEY); $('msg').textContent = res.fehler; }
+  } catch(e) { $('msg').textContent = 'Keine Verbindung. Bitte Internet prüfen.'; }
+  $('login').classList.remove('lade');
+})();
+</script>
+</body>
+</html>
