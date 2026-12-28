@@ -68,6 +68,11 @@
   .tag.heute{border-color:var(--ember);box-shadow:0 0 0 1px var(--ember) inset}
   .datum{text-align:center;line-height:1.1}
   .datum .wt{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase}
+  .ring{display:block;margin:6px auto 0;width:40px;height:40px}
+  .ring .bg{fill:none;stroke:var(--line);stroke-width:4}
+  .ring .fg{fill:none;stroke-width:4;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+  .ring text{font:700 12px Inter,system-ui,sans-serif;fill:var(--text);text-anchor:middle;dominant-baseline:central}
+  .ringtxt{font-size:9px;color:var(--faint);margin-top:1px}
   .datum .nr{font-size:24px;font-weight:800}
   .zeilen{display:flex;flex-direction:column;gap:6px;min-width:0}
   .z{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}
@@ -150,6 +155,7 @@
     <div class="reihe"><span class="chip lang">Lange Schicht</span><span>Küche ab 15 Uhr · Service ab 16:30 Uhr</span></div>
     <div class="reihe"><span class="chip kurz">Kurze Schicht</span><span>Küche und Service ab 18 Uhr</span></div>
     <div class="reihe"><span class="bereich kueche">🍳 Küche</span><span class="bereich service">🍷 Service</span><span>= wo du eingeteilt bist</span></div>
+    <div class="reihe"><svg class="ring" style="margin:0;width:28px;height:28px;flex:none" viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="16"/><circle class="fg" cx="20" cy="20" r="16" stroke="var(--gold)" stroke-dasharray="60 100.5"/></svg><span style="flex:1;min-width:0">Reservierte Gäste an dem Tag. Der Ring ist voll bei <span id="plaetzeTxt">60</span> Gästen.</span></div>
     <div class="wa">Das sind die üblichen Startzeiten. Steht in der WhatsApp-Gruppe eine andere Uhrzeit oder ein Hinweis, gilt die WhatsApp-Nachricht.</div>
   </div>
 
@@ -198,6 +204,16 @@ function schicht(p){
   const std = lang ? (kueche ? '15:00' : '16:30') : '18:00';
   return { art: lang ? 'lang' : 'kurz', cls: lang ? 'lang' : 'kurz', titel: lang ? 'Lange Schicht' : 'Kurze Schicht',
            bereich: kueche ? 'Küche' : 'Service', ab: uhr(p.beginn || std) };
+}
+
+// Ring mit reservierten Gästen: Rand füllt sich bis „Plätze pro Abend“ (voll = 100 %)
+function ring(g, plaetze){
+  if (g == null || g === '') return '';
+  const max = plaetze || 60, anteil = Math.min(g / max, 1), u = 2 * Math.PI * 16;
+  const farbe = g > max ? 'var(--bad)' : anteil >= 0.85 ? 'var(--ember)' : anteil >= 0.5 ? 'var(--gold)' : 'var(--good)';
+  return '<svg class="ring" viewBox="0 0 40 40" aria-label="' + g + ' Gäste reserviert"><circle class="bg" cx="20" cy="20" r="16"/>' +
+         (g > 0 ? '<circle class="fg" cx="20" cy="20" r="16" stroke="' + farbe + '" stroke-dasharray="' + (anteil * u).toFixed(1) + ' ' + u.toFixed(1) + '"/>' : '') +
+         '<text x="20" y="20">' + g + '</text></svg><div class="ringtxt">Gäste</div>';
 }
 
 // Wer arbeitet an dem Tag sonst noch (nach Küche/Service, lange Schicht zuerst)
@@ -268,6 +284,7 @@ async function ladeMonat(neu){
 function setzeMonat(m){
   daten = m; ym = m.ym;
   $('titel').textContent = m.titel;
+  $('plaetzeTxt').textContent = m.plaetze || 60;
   $('zurueck').disabled = schiebe(m.ym, -1) < ERSTER_MONAT;
   const nLang = m.plan.filter(t => schicht(t).art === 'lang').length;
   const nKurz = m.plan.filter(t => schicht(t).art === 'kurz').length;
@@ -335,7 +352,7 @@ function zeichne(){
       if (!t.stemp.length && filter === 'alle' && k < m.heute) z += '<div class="z leer">nicht gestempelt</div>';
     }
     html += '<div class="tag' + cls + '"><div class="datum"><div class="wt">' + (k === m.heute ? 'Heute' : WT[d.getDay()]) +
-            '</div><div class="nr">' + d.getDate() + '.</div></div><div class="zeilen">' + z + '</div></div>';
+            '</div><div class="nr">' + d.getDate() + '.</div>' + ring(m.gaeste && m.gaeste[k], m.plaetze) + '</div><div class="zeilen">' + z + '</div></div>';
   });
   $('liste').innerHTML = html;
 }
